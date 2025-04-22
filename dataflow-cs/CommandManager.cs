@@ -38,6 +38,7 @@ namespace dataflow_cs
                 RegisterCommandHandler(new GsAddMenuCommand());
                 RegisterCommandHandler(new GsLcSysDataFromClientCommand());
                 RegisterCommandHandler(new GsLcInsertAllElementBlockCommand());
+                RegisterCommandHandler(new GsLcBrushInstrumentLocationCommand());
 
                 // 仪表类
                 RegisterCommandHandler(new GsLcInsertInstrumentLBlockCommand());
@@ -702,6 +703,15 @@ namespace dataflow_cs
         public void DLGsLcInsertValveOnOffBlock()
         {
             ExecuteCommand("DLGsLcInsertValveOnOffBlock");
+        }
+
+        /// <summary>
+        /// 刷仪表阀门所在位置并绑定相对位置
+        /// </summary>
+        [CommandMethod("DLGsLcBrushInstrumentLocation")]
+        public void DLGsLcBrushInstrumentLocation()
+        {
+            ExecuteCommand("DLGsLcBrushInstrumentLocation");
         }
 
         // 在这里添加更多命令定义...
