@@ -596,6 +596,24 @@ namespace dataflow_cs.Utils.CADUtils
         {
             // 获取当前数据库
             Database destDb = UtilsCADActive.Database;
+            
+            // 首先检查当前图纸中是否已存在该图层
+            using (Transaction tr = destDb.TransactionManager.StartTransaction())
+            {
+                LayerTable layerTable = tr.GetObject(destDb.LayerTableId, OpenMode.ForRead) as LayerTable;
+                
+                // 如果目标数据库中已存在同名图层，则直接返回成功
+                if (layerTable.Has(layerName))
+                {
+                    UtilsCADActive.WriteMessage($"\n图层 '{layerName}' 已存在于当前图形中，将使用现有图层。");
+                    tr.Commit();
+                    return true;
+                }
+                
+                tr.Commit();
+            }
+            
+            // 如果图层不存在，则从外部文件导入
             bool success = false;
             
             // 创建一个新的数据库对象来读取源DWG文件
@@ -611,14 +629,6 @@ namespace dataflow_cs.Utils.CADUtils
                     {
                         // 打开目标数据库的图层表以供写入
                         LayerTable destLayerTable = destTr.GetObject(destDb.LayerTableId, OpenMode.ForWrite) as LayerTable;
-                        
-                        // 如果目标数据库中已存在同名图层，则跳过导入
-                        if (destLayerTable.Has(layerName))
-                        {
-                            UtilsCADActive.WriteMessage($"\n图层 '{layerName}' 已存在于当前图形中，将使用现有图层。");
-                            destTr.Commit();
-                            return true;
-                        }
                         
                         // 开始源数据库的事务
                         using (Transaction sourceTr = sourceDb.TransactionManager.StartTransaction())

@@ -62,6 +62,53 @@ namespace dataflow_cs.Utils.CADUtils
         }
 
         /// <summary>
+        /// 弹出系统消息面板提示信息
+        /// </summary>
+        /// <param name="message">要显示的提示信息</param>
+        /// <param name="title">提示框标题，默认为"提示"</param>
+        /// <param name="buttons">显示的按钮类型，默认为确定按钮</param>
+        /// <param name="icon">显示的图标类型，默认为信息图标</param>
+        /// <returns>用户点击的按钮对应的对话框结果</returns>
+        public static System.Windows.Forms.DialogResult ShowPalletMessage(
+            string message, 
+            string title = "提示", 
+            System.Windows.Forms.MessageBoxButtons buttons = System.Windows.Forms.MessageBoxButtons.OK,
+            System.Windows.Forms.MessageBoxIcon icon = System.Windows.Forms.MessageBoxIcon.Information)
+        {
+            try
+            {
+                // 获取当前文档
+                Document doc = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument;
+                if (doc == null)
+                {
+                    return System.Windows.Forms.DialogResult.None;
+                }
+
+                // 使用AutoCAD应用程序的主窗口作为父窗口
+                System.IntPtr mainWindow = Autodesk.AutoCAD.ApplicationServices.Application.MainWindow.Handle;
+                
+                // 创建一个临时的控件，以便可以使用其FindForm方法获取父窗体
+                System.Windows.Forms.Control ctrl = System.Windows.Forms.Control.FromHandle(mainWindow);
+                System.Windows.Forms.Form parentForm = ctrl?.FindForm();
+                
+                // 显示系统消息框
+                return System.Windows.Forms.MessageBox.Show(
+                    parentForm, // 父窗体
+                    message,    // 消息内容
+                    title,      // 标题
+                    buttons,    // 按钮类型
+                    icon        // 图标类型
+                );
+            }
+            catch (System.Exception ex)
+            {
+                // 发生错误时记录到命令行
+                Editor.WriteMessage($"\n弹出提示面板时出错: {ex.Message}");
+                return System.Windows.Forms.DialogResult.None;
+            }
+        } 
+
+        /// <summary>
         /// 执行AutoCAD命令
         /// </summary>
         /// <param name="commandName">命令名称</param>

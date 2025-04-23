@@ -1049,7 +1049,7 @@ namespace dataflow_cs.Business.Commands.GsLc
                 editor,
                 database,
                 ConstBlockName.GsLcValveOnOffFlapper,
-                ConstLayerName.GsLcLayerNameValve
+                ConstLayerName.GsLcLayerNameInstrument
             );
         }
     }
@@ -1073,7 +1073,7 @@ namespace dataflow_cs.Business.Commands.GsLc
                 editor,
                 database,
                 ConstBlockName.GsLcValveOnOffDiaphragm,
-                ConstLayerName.GsLcLayerNameValve
+                ConstLayerName.GsLcLayerNameInstrument
             );
         }
     }
@@ -1097,7 +1097,7 @@ namespace dataflow_cs.Business.Commands.GsLc
                 editor,
                 database,
                 ConstBlockName.GsLcValveOnOffButterfly,
-                ConstLayerName.GsLcLayerNameValve
+                ConstLayerName.GsLcLayerNameInstrument
             );
         }
     }
@@ -1121,7 +1121,7 @@ namespace dataflow_cs.Business.Commands.GsLc
                 editor,
                 database,
                 ConstBlockName.GsLcValveOnOffTeeDiaphragm,
-                ConstLayerName.GsLcLayerNameValve
+                ConstLayerName.GsLcLayerNameInstrument
             );
         }
     }
@@ -1145,7 +1145,7 @@ namespace dataflow_cs.Business.Commands.GsLc
                 editor,
                 database,
                 ConstBlockName.GsLcValveOnOffTee,
-                ConstLayerName.GsLcLayerNameValve
+                ConstLayerName.GsLcLayerNameInstrument
             );
         }
     }
@@ -1169,7 +1169,7 @@ namespace dataflow_cs.Business.Commands.GsLc
                 editor,
                 database,
                 ConstBlockName.GsLcValveControlTee,
-                ConstLayerName.GsLcLayerNameValve
+                ConstLayerName.GsLcLayerNameInstrument
             );
         }
     }
@@ -1193,7 +1193,7 @@ namespace dataflow_cs.Business.Commands.GsLc
                 editor,
                 database,
                 ConstBlockName.GsLcValveControlDiaphragm,
-                ConstLayerName.GsLcLayerNameValve
+                ConstLayerName.GsLcLayerNameInstrument
             );
         }
     }
@@ -1217,7 +1217,7 @@ namespace dataflow_cs.Business.Commands.GsLc
                 editor,
                 database,
                 ConstBlockName.GsLcValveAutoBottom,
-                ConstLayerName.GsLcLayerNameValve
+                ConstLayerName.GsLcLayerNameInstrument
             );
         }
     }
@@ -1241,7 +1241,7 @@ namespace dataflow_cs.Business.Commands.GsLc
                 editor,
                 database,
                 ConstBlockName.GsLcValveControlSelfOperate,
-                ConstLayerName.GsLcLayerNameValve
+                ConstLayerName.GsLcLayerNameInstrument
             );
         }
     }
@@ -1265,7 +1265,7 @@ namespace dataflow_cs.Business.Commands.GsLc
                 editor,
                 database,
                 ConstBlockName.GsLcValveControl,
-                ConstLayerName.GsLcLayerNameValve
+                ConstLayerName.GsLcLayerNameInstrument
             );
         }
     }
@@ -1289,7 +1289,7 @@ namespace dataflow_cs.Business.Commands.GsLc
                 editor,
                 database,
                 ConstBlockName.GsLcValveOnOff,
-                ConstLayerName.GsLcLayerNameValve
+                ConstLayerName.GsLcLayerNameInstrument
             );
         }
     }

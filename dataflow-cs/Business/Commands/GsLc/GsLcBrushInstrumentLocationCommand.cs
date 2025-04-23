@@ -74,7 +74,7 @@ namespace dataflow_cs.Business.Commands.GsLc
                     // 验证必须有且只能有一个管道或设备对象
                     if (pipeAndEquipList.Count != 1)
                     {
-                        editor.WriteMessage("\n必须且只能选中一个设备或管道块！");
+                        UtilsCADActive.ShowPalletMessage("必须且只能选中一个设备或管道块");
                         tr.Abort();
                         return false;
                     }
@@ -83,10 +83,11 @@ namespace dataflow_cs.Business.Commands.GsLc
                     ObjectId pipeOrEquipId = pipeAndEquipList[0];
                     
                     // 获取位置标识信息（管道编号或设备标签）
-                    string locationInfo = GetLocationInfo(tr, pipeOrEquipId);
+                    string locationInfo = GetLocationInfo(pipeOrEquipId);
+                    editor.WriteMessage($"\n管道编号或设备位号：{locationInfo}");
                     if (string.IsNullOrEmpty(locationInfo))
                     {
-                        editor.WriteMessage("\n无法获取管道编号或设备标签。");
+                        UtilsCADActive.ShowPalletMessage("无法获取管道编号或设备位号");
                         tr.Abort();
                         return false;
                     }
@@ -104,24 +105,24 @@ namespace dataflow_cs.Business.Commands.GsLc
                         };
                         UtilsBlock.UtilsSetPropertyValueByDictData(entityId, propertyDict);
 
-                        // 获取当前对象位置
-                        Point3d entityPosition = UtilsBlock.UtilsGetBlockBasePoint(entityId);
+                        // // 获取当前对象位置
+                        // Point3d entityPosition = UtilsBlock.UtilsGetBlockBasePoint(entityId);
 
-                        // 计算相对位置
-                        double xDistance = entityPosition.X - pipeOrEquipPosition.X;
-                        double yDistance = entityPosition.Y - pipeOrEquipPosition.Y;
+                        // // 计算相对位置
+                        // double xDistance = entityPosition.X - pipeOrEquipPosition.X;
+                        // double yDistance = entityPosition.Y - pipeOrEquipPosition.Y;
 
-                        // 创建相对位置字典数据
-                        Dictionary<string, string> relativePosition = new Dictionary<string, string>
-                        {
-                            { "xDistance", xDistance.ToString() },
-                            { "yDistance", yDistance.ToString() }
-                        };
+                        // // 创建相对位置字典数据
+                        // Dictionary<string, string> relativePosition = new Dictionary<string, string>
+                        // {
+                        //     { "xDistance", xDistance.ToString() },
+                        //     { "yDistance", yDistance.ToString() }
+                        // };
 
-                        // 更新对象的相对位置字典数据 - 使用扩展数据
-                        UtilsCADActive.AddRegAppTableRecord("GsLcOnePointReCoordinate");
-                        string jsonData = $"{{\"xDistance\":\"{xDistance}\",\"yDistance\":\"{yDistance}\"}}";
-                        UtilsCADActive.UtilsAddOneXData(entityId, "GsLcOnePointReCoordinate", jsonData);
+                        // // 更新对象的相对位置字典数据 - 使用扩展数据
+                        // UtilsCADActive.AddRegAppTableRecord("GsLcOnePointReCoordinate");
+                        // string jsonData = $"{{\"xDistance\":\"{xDistance}\",\"yDistance\":\"{yDistance}\"}}";
+                        // UtilsCADActive.UtilsAddOneXData(entityId, "GsLcOnePointReCoordinate", jsonData);
 
                         // 根据对象类型设置图层
                         if (IsInstrument(tr, entityId))
@@ -172,8 +173,7 @@ namespace dataflow_cs.Business.Commands.GsLc
             string blockName = UtilsBlock.UtilsGetBlockName(id);
             
             // 判断是否是仪表类型
-            if (blockName.StartsWith("Instrument", StringComparison.OrdinalIgnoreCase) || 
-                ConstBlockName.GsLcInstrumentClassList.Contains(blockName))
+            if (ConstBlockName.GsLcInstrumentClassList.Contains(blockName))
             {
                 return true;
             }
@@ -194,8 +194,9 @@ namespace dataflow_cs.Business.Commands.GsLc
 
             string blockName = UtilsBlock.UtilsGetBlockName(id);
             
-            // 判断是否是阀门类型
-            if (blockName.StartsWith("GsLcValve", StringComparison.OrdinalIgnoreCase))
+            // 判断是否是仪表类型
+            if (blockName.StartsWith("GsLcValve", StringComparison.OrdinalIgnoreCase) && 
+                !ConstBlockName.GsLcInstrumentClassList.Contains(blockName))
             {
                 return true;
             }
@@ -216,24 +217,9 @@ namespace dataflow_cs.Business.Commands.GsLc
 
             string blockName = UtilsBlock.UtilsGetBlockName(id);
             
-            // 判断是否是管道
-            if (blockName.StartsWith("PipeArrow", StringComparison.OrdinalIgnoreCase) || 
-                blockName.StartsWith("WsLcPipe", StringComparison.OrdinalIgnoreCase) || 
-                blockName.Equals("GsLcPipeElementPipeNum", StringComparison.OrdinalIgnoreCase) ||
-                blockName.StartsWith("JoinDrawArrow", StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-            
-            // 判断是否是设备
-            if (blockName.Equals("Reactor", StringComparison.OrdinalIgnoreCase) || 
-                blockName.Equals("Tank", StringComparison.OrdinalIgnoreCase) || 
-                blockName.Equals("Pump", StringComparison.OrdinalIgnoreCase) || 
-                blockName.Equals("Heater", StringComparison.OrdinalIgnoreCase) || 
-                blockName.Equals("Centrifuge", StringComparison.OrdinalIgnoreCase) || 
-                blockName.Equals("Vacuum", StringComparison.OrdinalIgnoreCase) || 
-                blockName.Equals("CustomEquip", StringComparison.OrdinalIgnoreCase) || 
-                blockName.Equals("GsBzGraphEquipDefault", StringComparison.OrdinalIgnoreCase))
+            // 判断是否是管道或设备位号
+            if (ConstBlockName.GsLcPipeClassList.Contains(blockName) || 
+                ConstBlockName.GsLcEquipmentClassList.Contains(blockName))
             {
                 return true;
             }
@@ -247,33 +233,18 @@ namespace dataflow_cs.Business.Commands.GsLc
         /// <param name="tr">事务</param>
         /// <param name="id">对象ID</param>
         /// <returns>位置标识信息</returns>
-        private string GetLocationInfo(Transaction tr, ObjectId id)
+        private string GetLocationInfo(ObjectId id)
         {
-            BlockReference blockRef = tr.GetObject(id, OpenMode.ForRead) as BlockReference;
-            if (blockRef == null) return string.Empty;
+            string pipeNum = UtilsBlock.UtilsGetPropertyValueByPropertyName(id, "pipenum");
+            string tag = UtilsBlock.UtilsGetPropertyValueByPropertyName(id, "tag");
             
-            string blockName = UtilsBlock.UtilsGetBlockName(id);
-            
-            // 如果是管道，获取pipenum属性
-            if (blockName.StartsWith("PipeArrow", StringComparison.OrdinalIgnoreCase) || 
-                blockName.StartsWith("WsLcPipe", StringComparison.OrdinalIgnoreCase) || 
-                blockName.Equals("GsLcPipeElementPipeNum", StringComparison.OrdinalIgnoreCase) ||
-                blockName.StartsWith("JoinDrawArrow", StringComparison.OrdinalIgnoreCase))
+            if (!string.IsNullOrEmpty(pipeNum))
             {
-                return UtilsBlock.UtilsGetPropertyValueByPropertyName(id, "pipenum");
+                return pipeNum;
             }
-            
-            // 如果是设备，获取tag属性
-            if (blockName.Equals("Reactor", StringComparison.OrdinalIgnoreCase) || 
-                blockName.Equals("Tank", StringComparison.OrdinalIgnoreCase) || 
-                blockName.Equals("Pump", StringComparison.OrdinalIgnoreCase) || 
-                blockName.Equals("Heater", StringComparison.OrdinalIgnoreCase) || 
-                blockName.Equals("Centrifuge", StringComparison.OrdinalIgnoreCase) || 
-                blockName.Equals("Vacuum", StringComparison.OrdinalIgnoreCase) || 
-                blockName.Equals("CustomEquip", StringComparison.OrdinalIgnoreCase) || 
-                blockName.Equals("GsBzGraphEquipDefault", StringComparison.OrdinalIgnoreCase))
+            else if (!string.IsNullOrEmpty(tag))
             {
-                return UtilsBlock.UtilsGetPropertyValueByPropertyName(id, "tag");
+                return tag;
             }
             
             return string.Empty;

@@ -339,6 +339,17 @@ namespace dataflow_cs.Utils.ConstUtils
             GsLcInstrumentL,
             GsLcInstrumentP,
             GsLcInstrumentSIS,
+            GsLcValveOnOff,
+            GsLcValveControl,
+            GsLcValveAutoBottom,
+            GsLcValveControlSelfOperate,
+            GsLcValveControlDiaphragm,
+            GsLcValveControlTee,
+            GsLcValveOnOffTee,
+            GsLcValveOnOffDiaphragm,
+            GsLcValveOnOffTeeDiaphragm,
+            GsLcValveOnOffFlapper,
+            GsLcValveOnOffButterfly,
         };
 
         ///<summary>
