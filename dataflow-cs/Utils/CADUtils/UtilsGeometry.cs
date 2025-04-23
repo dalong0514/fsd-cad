@@ -357,6 +357,23 @@ namespace dataflow_cs.Utils.CADUtils
             Database destDb = UtilsCADActive.Database;
             // 要返回的块定义的ObjectId
             ObjectId blockId = ObjectId.Null;
+            
+            // 首先检查当前图纸中是否已存在该块定义
+            using (Transaction tr = destDb.TransactionManager.StartTransaction())
+            {
+                BlockTable blockTable = tr.GetObject(destDb.BlockTableId, OpenMode.ForRead) as BlockTable;
+                
+                // 如果目标数据库中已存在同名块，则直接返回该块的ObjectId
+                if (blockTable.Has(blockName))
+                {
+                    UtilsCADActive.WriteMessage($"\n块定义 '{blockName}' 已存在于当前图形中，将使用现有块。");
+                    blockId = blockTable[blockName];
+                    tr.Commit();
+                    return blockId;
+                }
+                
+                tr.Commit();
+            }
            
             // 创建一个新的数据库对象来读取源DWG文件
             using (Database sourceDb = new Database(false, true))
@@ -374,15 +391,6 @@ namespace dataflow_cs.Utils.CADUtils
                        
                         // 构建新块的名称
                         string newBlockName = blockName;
-                       
-                        // 如果目标数据库中已存在同名块，则使用现有块
-                        if (destBlockTable.Has(newBlockName))
-                        {
-                            UtilsCADActive.WriteMessage($"\n块定义 '{newBlockName}' 已存在于当前图形中，将使用现有块。");
-                            blockId = destBlockTable[newBlockName];
-                            destTr.Commit();
-                            return blockId;
-                        }
                        
                         // 开始源数据库的事务
                         using (Transaction sourceTr = sourceDb.TransactionManager.StartTransaction())
