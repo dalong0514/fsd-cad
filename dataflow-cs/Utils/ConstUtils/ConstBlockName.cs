@@ -327,6 +327,11 @@ namespace dataflow_cs.Utils.ConstUtils
         };
 
         ///<summary>
+        ///设备和管道的合集
+        ///</summary>summary>
+        public static List<string> GsLcEquipmentPipeClassList = new List<string>(GsLcEquipmentClassList.Concat(GsLcPipeClassList));
+
+        ///<summary>
         ///仪表大类
         ///</summary>summary>
         public static List<string> GsLcInstrumentClassList = new List<string>
@@ -335,6 +340,11 @@ namespace dataflow_cs.Utils.ConstUtils
             GsLcInstrumentP,
             GsLcInstrumentSIS,
         };
+
+        ///<summary>
+        ///设备、管道和仪表的合集
+        ///</summary>summary>
+        public static List<string> GsLcEquipmentPipeInstrumentClassList = new List<string>(GsLcEquipmentPipeClassList.Concat(GsLcInstrumentClassList));
 
     }
 }

@@ -338,6 +338,37 @@ namespace dataflow_cs.Utils.CADUtils
         }
 
         /// <summary>
+        /// 通过用户选择获取指定名称列表中的块的ObjectId列表
+        /// </summary>
+        /// <param name="blockNameList">块名称列表</param>
+        /// <param name="isIdentical">是否完全匹配，true为完全匹配，false为包含匹配</param>
+        /// <returns>匹配的块ObjectId列表</returns>
+        public static List<ObjectId> UtilsGetObjectIdsBySelectByBlockName(List<string> blockNameList, bool isIdentical = true)
+        {
+            // 任务1: 在AutoCAD中获得块实体对象的选择集
+            SelectionSet selSet = UtilsSelectionSet.UtilsGetBlockSelectionSet();
+            List<ObjectId> blockIds = new List<ObjectId>();
+
+            // 任务2: 根据块实体对象的选择集获取所有块实体对象的所有属性值
+            if (selSet != null)
+            {
+                if (isIdentical)
+                {
+                    blockIds = selSet.GetObjectIds()
+                        .Where(ObjectId => ObjectId != null && blockNameList.Contains(UtilsGetBlockName(ObjectId)))
+                        .ToList();
+                }
+                else
+                {
+                    blockIds = selSet.GetObjectIds()
+                        .Where(ObjectId => ObjectId != null && blockNameList.Any(name => UtilsGetBlockName(ObjectId).Contains(name)))
+                        .ToList();
+                }
+            }
+            return blockIds;
+        }
+
+        /// <summary>
         /// 获取当前图纸中所有块的ObjectId列表
         /// </summary>
         /// <returns>所有块的ObjectId列表</returns>
