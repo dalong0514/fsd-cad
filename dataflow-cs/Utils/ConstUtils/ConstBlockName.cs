@@ -306,6 +306,7 @@ namespace dataflow_cs.Utils.ConstUtils
         public const string Heater = "Heater";
         public const string Pump = "Pump";
         public const string Centrifuge = "Centrifuge";
+        public const string Vacuum = "Vacuum";
         public const string CustomEquip = "CustomEquip";
         public static List<string> GsLcEquipmentClassList = new List<string>
         {
@@ -315,6 +316,7 @@ namespace dataflow_cs.Utils.ConstUtils
             Pump,
             Centrifuge,
             CustomEquip,
+            Vacuum,
         };
 
         ///<summary>

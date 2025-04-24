@@ -102,6 +102,7 @@
     <Compile Include="Core\Services\CommandHandlerBase.cs" />
     <Compile Include="Core\Services\ConfigurationService.cs" />
     <Compile Include="Core\Services\LoggingService.cs" />
+    <Compile Include="Utils\CADUtils\UtilsListTools.cs" />
     <Compile Include="Utils\Configuration\FileMenuConfigRepository.cs" />
     <Compile Include="Presentation\Views\Controls\CustomTreeView.cs">
       <SubType>Component</SubType>

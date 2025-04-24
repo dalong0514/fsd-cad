@@ -11,6 +11,7 @@ using Autodesk.AutoCAD.Runtime;
 using dataflow_cs.Utils.CADUtils;
 using dataflow_cs.Utils.JigUtils;
 using dataflow_cs.Utils.ConstUtils;
+using Newtonsoft.Json.Linq;
 
 namespace dataflow_cs.Business.Commands.GsLc
 {
@@ -105,24 +106,17 @@ namespace dataflow_cs.Business.Commands.GsLc
                         };
                         UtilsBlock.UtilsSetPropertyValueByDictData(entityId, propertyDict);
 
-                        // // 获取当前对象位置
-                        // Point3d entityPosition = UtilsBlock.UtilsGetBlockBasePoint(entityId);
+                        // 获取当前对象位置
+                        Point3d entityPosition = UtilsBlock.UtilsGetBlockBasePoint(entityId);
 
-                        // // 计算相对位置
-                        // double xDistance = entityPosition.X - pipeOrEquipPosition.X;
-                        // double yDistance = entityPosition.Y - pipeOrEquipPosition.Y;
+                        // 计算相对位置
+                        double xDistance = entityPosition.X - pipeOrEquipPosition.X;
+                        double yDistance = entityPosition.Y - pipeOrEquipPosition.Y;
 
-                        // // 创建相对位置字典数据
-                        // Dictionary<string, string> relativePosition = new Dictionary<string, string>
-                        // {
-                        //     { "xDistance", xDistance.ToString() },
-                        //     { "yDistance", yDistance.ToString() }
-                        // };
-
-                        // // 更新对象的相对位置字典数据 - 使用扩展数据
-                        // UtilsCADActive.AddRegAppTableRecord("GsLcOnePointReCoordinate");
-                        // string jsonData = $"{{\"xDistance\":\"{xDistance}\",\"yDistance\":\"{yDistance}\"}}";
-                        // UtilsCADActive.UtilsAddOneXData(entityId, "GsLcOnePointReCoordinate", jsonData);
+                        JObject relativePosition = new JObject();
+                        relativePosition["xdistance"] = xDistance.ToString();
+                        relativePosition["ydistance"] = yDistance.ToString();
+                        UtilsCADActive.UtilsAddXrecord(entityId, "GsLcOnePointReCoordinate", relativePosition.ToString());
 
                         // 根据对象类型设置图层
                         if (IsInstrument(tr, entityId))

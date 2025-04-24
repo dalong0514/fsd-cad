@@ -50,6 +50,43 @@ namespace dataflow_cs.Business.Commands.GsPg
         }
 
         /// <summary>
+        /// 测试获得字典对象数据
+        /// </summary>
+        /// <param name="editor">编辑器</param>
+        /// <param name="database">数据库</param>
+        /// <returns>命令执行结果</returns> 
+        protected void TestUtilsGetXDictionary(Editor editor, Database database)
+        {
+            try
+            {
+                // 选择一个实体对象获得其objectId
+                editor.WriteMessage("\n请选择一个实体对象...");
+                PromptSelectionResult selResult = editor.GetSelection();
+                if (selResult.Status != PromptStatus.OK)
+                {
+                    editor.WriteMessage("\n用户取消了选择操作。");
+                }
+
+                // 获取选择集中的第一个对象的ObjectId
+                ObjectId objectId = selResult.Value.GetObjectIds().FirstOrDefault();
+                if (!objectId.IsValid)
+                {   
+                    editor.WriteMessage("\n选择的对象无效。");
+                }
+
+                // string xData = UtilsCADActive.UtilsGetXData(objectId, "GsLcOnePointReCoordinate");
+                // editor.WriteMessage($"\n对象的扩展数据为: {xData}");
+                DBDictionary dict = UtilsCADActive.UtilsGetXDictionary(objectId);
+                editor.WriteMessage($"\n对象的扩展数据为: {dict.GetAt("GsLcOnePointReCoordinate")}");   
+
+            }
+            catch (Exception ex)
+            {
+                editor.WriteMessage($"\n测试插入块时发生错误: {ex.Message}");
+            }
+        }
+
+        /// <summary>
         /// 测试插入块
         /// </summary>
         /// <param name="editor">编辑器</param>

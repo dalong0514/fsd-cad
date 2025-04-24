@@ -279,6 +279,40 @@ namespace dataflow_cs.Utils.CADUtils
             return result;
         }
 
+
+        public static ObjectId UtilsAddXrecord(ObjectId id, string searchKey, string value)
+        {
+            TypedValueList values = new TypedValueList();
+            values.Add(DxfCode.Text, value);
+            return UtilsAddXrecord(id, searchKey, values);
+        }
+
+        public static ObjectId UtilsAddXrecord(ObjectId id, string searchKey, TypedValueList values)
+        {
+            DBDictionary dict = UtilsGetXDictionary(id);
+
+            Xrecord xrecord = new Xrecord();
+            xrecord.Data = values;
+            dict.UpgradeOpen();
+            ObjectId xrecId = dict.SetAt(searchKey, xrecord);
+            Database.TransactionManager.AddNewlyCreatedDBObject(xrecord, true);
+            dict.DowngradeOpen();
+            return xrecId;
+        }
+
+        public static DBDictionary UtilsGetXDictionary(ObjectId id)
+        {
+            DBObject obj = id.GetObject(OpenMode.ForRead);
+            if (obj.ExtensionDictionary.IsNull)
+            {
+                obj.UpgradeOpen();
+                obj.CreateExtensionDictionary();
+                obj.DowngradeOpen();
+            }
+
+            return obj.ExtensionDictionary.GetObject(OpenMode.ForRead) as DBDictionary;
+        }
+
         /// <summary>
         /// 删除实体
         /// </summary>
