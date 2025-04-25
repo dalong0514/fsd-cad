@@ -1341,4 +1341,27 @@ namespace dataflow_cs.Business.Commands.GsLc
             );
         }
     }
+    internal class GsLcInsertPipeNumBlockCommand : CommandHandlerBase
+    {
+        /// <summary>
+        /// 命令名称
+        /// </summary>
+        public override string CommandName => "DLGsLcInsertPipeNumBlock";
+
+        /// <summary>
+        /// 执行命令核心逻辑
+        /// </summary>
+        /// <param name="editor">编辑器</param>
+        /// <param name="database">数据库</param>
+        /// <returns>命令执行结果</returns>
+        protected override bool ExecuteCore(Editor editor, Database database)
+        {
+            return BlockInsertHelper.InsertBlockGeneric(
+                editor,
+                database,
+                ConstBlockName.PipeArrowLeft,
+                ConstLayerName.GsLcLayerNamePipeNum
+            );
+        }
+    }
 }

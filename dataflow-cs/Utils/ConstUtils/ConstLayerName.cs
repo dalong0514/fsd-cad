@@ -17,5 +17,9 @@ namespace dataflow_cs.Utils.ConstUtils
         /// </summary>
         public const string GsLcLayerNameInstrument = "0DataFlow-GsLcInstrument";
 
+        /// <summary>
+        /// 管道编号所在图层
+        /// </summary>
+        public const string GsLcLayerNamePipeNum = "0DataFlow-GsLcPipe";
     }
 }

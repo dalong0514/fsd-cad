@@ -319,13 +319,16 @@ namespace dataflow_cs.Utils.ConstUtils
             Vacuum,
         };
 
+
+        public const string PipeArrowLeft = "PipeArrowLeft";
+        public const string PipeArrowRight = "PipeArrowRight";
         ///<summary>
         ///管道
         ///</summary>summary>
         public static List<string> GsLcPipeClassList = new List<string>
         {
-            "PipeArrowLeft",
-            "PipeArrowRight",
+            PipeArrowLeft,
+            PipeArrowRight,
         };
 
         ///<summary>
