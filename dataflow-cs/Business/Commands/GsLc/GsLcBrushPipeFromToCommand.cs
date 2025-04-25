@@ -16,12 +16,12 @@ using dataflow_cs.Business.Utils;
 
 namespace dataflow_cs.Business.Commands.GsLc
 {
-    internal class GsLcBrushPublicPipeFromToCommand : CommandHandlerBase
+    internal class GsLcBrushPipeFromToCommand : CommandHandlerBase
     {
         /// <summary>
         /// 命令名称
         /// </summary>
-        public override string CommandName => "DLGsLcBrushPublicPipeFromTo";
+        public override string CommandName => "DLGsLcBrushPipeFromTo";
 
         // 冻结图层名称常量
         private const string PipeFromToFreezeLayer = "0DataFlow-GsLcPipeFreeze";
