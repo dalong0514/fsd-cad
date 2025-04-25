@@ -83,6 +83,7 @@
     <Compile Include="Business\Commands\Common\TestTemplateCommand.cs" />
     <Compile Include="Business\Commands\GsLc\GsLcBrushPipeFromToCommand.cs" />
     <Compile Include="Business\Commands\GsLc\GsLcBrushInstrumentLocationCommand.cs" />
+    <Compile Include="Business\Commands\GsLc\GsLcDrawGraphCommand.cs" />
     <Compile Include="Business\Commands\GsLc\GsLcInsertElementBlockCommand.cs" />
     <Compile Include="Business\Services\GsMenuConfigService.cs" />
     <Compile Include="Business\Utils\GsUtils.cs" />

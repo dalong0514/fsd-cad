@@ -43,6 +43,7 @@ namespace dataflow_cs
 
                 // 管道编号
                 RegisterCommandHandler(new GsLcInsertPipeNumBlockCommand());
+                RegisterCommandHandler(new GsLcGeneratePipeLineCommand());
 
                 // 仪表类
                 RegisterCommandHandler(new GsLcInsertInstrumentLBlockCommand());
@@ -734,6 +735,15 @@ namespace dataflow_cs
         public void DLGsLcInsertPipeNumBlock()
         {
             ExecuteCommand("DLGsLcInsertPipeNumBlock");
+        }
+
+        /// <summary>
+        /// 生成管道线
+        /// </summary>
+        [CommandMethod("DLGsLcGeneratePipeLine")]
+        public void DLGsLcGeneratePipeLine()
+        {
+            ExecuteCommand("DLGsLcGeneratePipeLine");
         }
 
         // 在这里添加更多命令定义...
