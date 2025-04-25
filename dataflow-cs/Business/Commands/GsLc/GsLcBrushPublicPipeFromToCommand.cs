@@ -43,66 +43,59 @@ namespace dataflow_cs.Business.Commands.GsLc
                     UtilsGeometry.UtilsImportLayerFromExternalDwg(ConstFileName.GsLcBlocksPath, PipeFromToFreezeLayer);
 
                     // 提示用户选择对象
-                    editor.WriteMessage("\n选择数据集（只能包含一个设备块）：");
-                    SelectionSet selSet = UtilsSelectionSet.UtilsGetBlockSelectionSet();
-                    if (selSet == null)
+                    editor.WriteMessage("\n选择设备或管道块刷管道来去向（选择一个的话来去向相同适用于辅助管道，选择2个的话适用于物料管道，选择后空格）：");
+                    List<ObjectId> pipeAndEquipObjectIds = GsUtils.GetPipeOrEquipmentObjectIdsBySelection();
+                    if (!(pipeAndEquipObjectIds.Count == 1 || pipeAndEquipObjectIds.Count == 2))
                     {
-                        editor.WriteMessage("\n未选择任何对象。");
+                        UtilsCADActive.ShowPalletMessage("只能选中一个或两个设备管道块");
                         tr.Abort();
                         return false;
                     }
 
-                    // 获取选择集中的所有对象
-                    ObjectId[] objectIds = selSet.GetObjectIds();
+                    editor.WriteMessage("\n选择要刷来去向的管道块：");
+                    List<ObjectId> pipeObjectIds = GsUtils.GetPipeObjectIdsBySelection();
 
-                    // 分类选择的对象
-                    List<ObjectId> pipeList = new List<ObjectId>();
-                    List<ObjectId> equipList = new List<ObjectId>();
+                    string pipeFromInfo = string.Empty;
+                    string pipeToInfo = string.Empty;
+                    Point3d fromPosition = new Point3d();
+                    Point3d toPosition = new Point3d();
 
-                    foreach (ObjectId id in objectIds)
+                    if (pipeAndEquipObjectIds.Count == 1)
                     {
-                        if (GsUtils.IsPipe(tr, id))
-                        {
-                            pipeList.Add(id);
-                        }
-                        else if (GsUtils.IsEquipment(tr, id))
-                        {
-                            equipList.Add(id);
-                        }
-                    }
+                        ObjectId fromId = pipeAndEquipObjectIds[0];
 
-                    // 验证必须有且只能有一个设备对象
-                    if (equipList.Count != 1)
+                        // 获取位置标识信息（设备标签）
+                        pipeFromInfo = GetPipeFromTo(fromId);
+                        pipeToInfo = GetPipeFromTo(fromId);
+                        editor.WriteMessage($"\n来向去向设备位号：{pipeFromInfo}");
+
+                        // 获取管道或设备的位置坐标
+                        fromPosition = UtilsBlock.UtilsGetBlockBasePoint(fromId);
+                        toPosition = UtilsBlock.UtilsGetBlockBasePoint(fromId);
+                    }
+                    else
                     {
-                        UtilsCADActive.ShowPalletMessage("必须且只能选中一个设备块");
-                        tr.Abort();
-                        return false;
-                    }
+                        ObjectId fromId = pipeAndEquipObjectIds[0];
+                        ObjectId toId = pipeAndEquipObjectIds[1];
 
-                    // 获取设备对象
-                    ObjectId equipId = equipList[0];
-                    
-                    // 获取位置标识信息（设备标签）
-                    string pipeFromToInfo = GetPipeFromTo(equipId);
-                    editor.WriteMessage($"\n设备位号：{pipeFromToInfo}");
-                    if (string.IsNullOrEmpty(pipeFromToInfo))
-                    {
-                        UtilsCADActive.ShowPalletMessage("无法获取设备位号");
-                        tr.Abort();
-                        return false;
-                    }
+                        // 获取位置标识信息（设备标签）
+                        pipeFromInfo = GetPipeFromTo(fromId);
+                        pipeToInfo = GetPipeFromTo(toId);
+                        editor.WriteMessage($"\n来向设备位号：{pipeFromInfo}，去向设备位号：{pipeToInfo}");
 
-                    // 获取管道或设备的位置坐标
-                    Point3d pipeOrEquipPosition = UtilsBlock.UtilsGetBlockBasePoint(equipId);
+                        // 获取管道或设备的位置坐标
+                        fromPosition = UtilsBlock.UtilsGetBlockBasePoint(fromId);
+                        toPosition = UtilsBlock.UtilsGetBlockBasePoint(toId);
+                    }
 
                     // 处理每个管道对象
-                    foreach (ObjectId entityId in pipeList)
+                    foreach (ObjectId entityId in pipeObjectIds)
                     {
                         // 设置位置描述属性
                         Dictionary<string, string> propertyDict = new Dictionary<string, string>
                         {
-                            { "from", pipeFromToInfo },
-                            { "to", pipeFromToInfo }
+                            { "from", pipeFromInfo },
+                            { "to", pipeToInfo }
                         };
                         UtilsBlock.UtilsSetPropertyValueByDictData(entityId, propertyDict);
 
@@ -110,14 +103,16 @@ namespace dataflow_cs.Business.Commands.GsLc
                         Point3d entityPosition = UtilsBlock.UtilsGetBlockBasePoint(entityId);
 
                         // 计算相对位置
-                        double xDistance = entityPosition.X - pipeOrEquipPosition.X;
-                        double yDistance = entityPosition.Y - pipeOrEquipPosition.Y;
+                        double fxDistance = entityPosition.X - fromPosition.X;
+                        double fyDistance = entityPosition.Y - fromPosition.Y;
+                        double sxDistance = entityPosition.X - toPosition.X;
+                        double syDistance = entityPosition.Y - toPosition.Y;
 
                         JObject relativePosition = new JObject();
-                        relativePosition["fxdistance"] = xDistance.ToString();
-                        relativePosition["fydistance"] = yDistance.ToString();
-                        relativePosition["sxdistance"] = xDistance.ToString();
-                        relativePosition["sydistance"] = yDistance.ToString();
+                        relativePosition["fxdistance"] = fxDistance.ToString();
+                        relativePosition["fydistance"] = fyDistance.ToString();
+                        relativePosition["sxdistance"] = sxDistance.ToString();
+                        relativePosition["sydistance"] = syDistance.ToString();
                         UtilsCADActive.UtilsAddXDictionary(entityId, "GsLcTwoPointReCoordinate", relativePosition.ToString());
 
                         // 设置到冻结图层

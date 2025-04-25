@@ -128,5 +128,120 @@ namespace dataflow_cs.Business.Utils
             
             return false;
         }
+
+        /// <summary>
+        /// 通过选择集获取阀门objectIds
+        /// </summary>
+        /// <param name="tr">事务</param>
+        /// <returns>阀门objectIds</returns>
+        public static List<ObjectId> GetValveObjectIdsBySelection(Transaction tr)
+        {
+            List<ObjectId> valveObjectIds = new List<ObjectId>();
+            SelectionSet selSet = UtilsSelectionSet.UtilsGetBlockSelectionSet();
+
+            if (selSet != null)
+            {
+                List<ObjectId> allObjectIds = selSet.GetObjectIds().ToList();
+                valveObjectIds = allObjectIds.Where(x => IsValve(tr, x)).ToList();
+            }
+            return valveObjectIds;
+        }
+
+        /// <summary>
+        /// 获得所有阀门objectIds
+        /// </summary>
+        /// <param name="tr">事务</param>
+        /// <returns>阀门objectIds</returns>
+        public static List<ObjectId> GetAllValveObjectIds(Transaction tr)
+        {
+            List<ObjectId> valveObjectIds = new List<ObjectId>();
+            SelectionSet selSet = UtilsSelectionSet.UtilsGetBlockSelectionSet();
+
+            if (selSet != null)
+            {
+                List<ObjectId> allObjectIds = selSet.GetObjectIds().ToList();
+                valveObjectIds = allObjectIds.Where(x => IsValve(tr, x)).ToList();
+            }
+            return valveObjectIds;
+        }
+
+
+        /// <summary>
+        /// 通过选择集获取仪表或阀门objectIds
+        /// </summary>
+        /// <param name="tr">事务</param>
+        /// <returns>仪表或阀门objectIds</returns>
+        public static List<ObjectId> GetInstrumentOrValveObjectIdsBySelection(Transaction tr)
+        {
+            List<ObjectId> instrumentOrValveObjectIds = new List<ObjectId>();
+            SelectionSet selSet = UtilsSelectionSet.UtilsGetBlockSelectionSet();
+
+            if (selSet != null)
+            {
+                List<ObjectId> allObjectIds = selSet.GetObjectIds().ToList();
+                instrumentOrValveObjectIds = allObjectIds.Where(x => IsInstrumentOrValve(tr, x)).ToList();
+            }
+            return instrumentOrValveObjectIds;
+        }
+
+        /// <summary>
+        /// 获得所有仪表或阀门objectIds 
+        /// </summary>
+        /// <param name="tr">事务</param>
+        /// <returns>仪表或阀门objectIds</returns>
+        public static List<ObjectId> GetAllInstrumentOrValveObjectIds(Transaction tr)
+        {
+            List<ObjectId> instrumentOrValveObjectIds = new List<ObjectId>();
+            SelectionSet selSet = UtilsSelectionSet.UtilsGetBlockSelectionSet();
+
+            if (selSet != null)
+            {
+                List<ObjectId> allObjectIds = selSet.GetObjectIds().ToList();
+                instrumentOrValveObjectIds = allObjectIds.Where(x => IsInstrumentOrValve(tr, x)).ToList();
+            }
+            return instrumentOrValveObjectIds;
+        }
+
+        /// <summary>
+        /// 通过选择集获取管道或设备的objectIds
+        /// </summary>
+        /// <param name="tr">事务</param>
+        /// <returns>管道或设备的objectIds</returns>
+        public static List<ObjectId> GetPipeOrEquipmentObjectIdsBySelection()
+        {
+            return UtilsBlock.UtilsGetObjectIdsBySelectByBlockName(ConstBlockName.GsLcEquipmentPipeClassList);
+        }
+
+        /// <summary>
+        /// 获取所有管道或设备的objectIds
+        /// </summary>
+        /// <param name="tr">事务</param>
+        /// <returns>管道或设备的objectIds</returns>
+        public static List<ObjectId> GetAllPipeOrEquipmentObjectIds()
+        {
+            return UtilsBlock.UtilsGetAllObjectIdsByBlockNameList(ConstBlockName.GsLcEquipmentPipeClassList);
+        }
+
+
+        /// <summary>
+        /// 通过选择集获取管道的objectIds
+        /// </summary>
+        /// <param name="tr">事务</param>
+        /// <returns>管道或设备的objectIds</returns>
+        public static List<ObjectId> GetPipeObjectIdsBySelection()
+        {
+            return UtilsBlock.UtilsGetObjectIdsBySelectByBlockName(ConstBlockName.GsLcPipeClassList);
+        }
+
+        /// <summary>
+        /// 获取所有管道的objectIds
+        /// </summary>
+        /// <param name="tr">事务</param>
+        /// <returns>管道或设备的objectIds</returns>
+        public static List<ObjectId> GetAllPipeObjectIds()
+        {
+            return UtilsBlock.UtilsGetAllObjectIdsByBlockNameList(ConstBlockName.GsLcPipeClassList);
+        }
+
     }
 }

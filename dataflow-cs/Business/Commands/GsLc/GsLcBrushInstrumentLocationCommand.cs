@@ -46,15 +46,7 @@ namespace dataflow_cs.Business.Commands.GsLc
 
                     // 提示用户选择对象
                     editor.WriteMessage("\n选择一个设备或管道块刷仪表阀门所在位置（选择后空格）：");
-                    SelectionSet selSet1 = UtilsSelectionSet.UtilsGetBlockSelectionSet();
-                    if (selSet1 == null)
-                    {
-                        editor.WriteMessage("\n未选择任何对象。");
-                        tr.Abort();
-                        return false;
-                    }
-                    List<ObjectId> pipeAndEquipObjectIds = selSet1.GetObjectIds().ToList();
-                    pipeAndEquipObjectIds = pipeAndEquipObjectIds.Where(x => GsUtils.IsPipeOrEquipment(tr, x)).ToList();
+                    List<ObjectId> pipeAndEquipObjectIds = GsUtils.GetPipeOrEquipmentObjectIdsBySelection();
                     if (pipeAndEquipObjectIds.Count != 1)
                     {
                         UtilsCADActive.ShowPalletMessage("必须且只能选中一个设备或管道块");
@@ -65,15 +57,7 @@ namespace dataflow_cs.Business.Commands.GsLc
                     ObjectId pipeOrEquipId = pipeAndEquipObjectIds[0];
 
                     editor.WriteMessage("\n选择要刷位置的仪表阀门块：");
-                    SelectionSet selSet = UtilsSelectionSet.UtilsGetBlockSelectionSet();
-                    if (selSet == null)
-                    {
-                        editor.WriteMessage("\n未选择任何对象。");
-                        tr.Abort();
-                        return false;
-                    }
-                    List<ObjectId> instrumentAndValveObjectIds = selSet.GetObjectIds().ToList();
-                    instrumentAndValveObjectIds = instrumentAndValveObjectIds.Where(x => GsUtils.IsInstrumentOrValve(tr, x)).ToList();
+                    List<ObjectId> instrumentAndValveObjectIds = GsUtils.GetInstrumentOrValveObjectIdsBySelection(tr);
                     
                     // 获取位置标识信息（管道编号或设备标签）
                     string locationInfo = GetLocationInfo(pipeOrEquipId);
@@ -87,6 +71,13 @@ namespace dataflow_cs.Business.Commands.GsLc
 
                     // 获取管道或设备的位置坐标
                     Point3d pipeOrEquipPosition = UtilsBlock.UtilsGetBlockBasePoint(pipeOrEquipId);
+
+                    if (instrumentAndValveObjectIds.Count == 0)
+                    {
+                        UtilsCADActive.ShowPalletMessage("未选择仪表或阀门块");
+                        tr.Abort();
+                        return false;
+                    }
 
                     // 处理每个仪表和阀门对象
                     foreach (ObjectId entityId in instrumentAndValveObjectIds)
