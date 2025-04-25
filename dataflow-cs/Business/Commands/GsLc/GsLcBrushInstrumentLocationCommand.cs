@@ -45,7 +45,26 @@ namespace dataflow_cs.Business.Commands.GsLc
                     UtilsGeometry.UtilsImportLayerFromExternalDwg(ConstFileName.GsLcBlocksPath, ValveFreezeLayer);
 
                     // 提示用户选择对象
-                    editor.WriteMessage("\n选择数据集（只能包含一个设备或管道块）：");
+                    editor.WriteMessage("\n选择一个设备或管道块刷仪表阀门所在位置（选择后空格）：");
+                    SelectionSet selSet1 = UtilsSelectionSet.UtilsGetBlockSelectionSet();
+                    if (selSet1 == null)
+                    {
+                        editor.WriteMessage("\n未选择任何对象。");
+                        tr.Abort();
+                        return false;
+                    }
+                    List<ObjectId> pipeAndEquipObjectIds = selSet1.GetObjectIds().ToList();
+                    pipeAndEquipObjectIds = pipeAndEquipObjectIds.Where(x => GsUtils.IsPipeOrEquipment(tr, x)).ToList();
+                    if (pipeAndEquipObjectIds.Count != 1)
+                    {
+                        UtilsCADActive.ShowPalletMessage("必须且只能选中一个设备或管道块");
+                        tr.Abort();
+                        return false;
+                    }
+
+                    ObjectId pipeOrEquipId = pipeAndEquipObjectIds[0];
+
+                    editor.WriteMessage("\n选择要刷位置的仪表阀门块：");
                     SelectionSet selSet = UtilsSelectionSet.UtilsGetBlockSelectionSet();
                     if (selSet == null)
                     {
@@ -53,36 +72,8 @@ namespace dataflow_cs.Business.Commands.GsLc
                         tr.Abort();
                         return false;
                     }
-
-                    // 获取选择集中的所有对象
-                    ObjectId[] objectIds = selSet.GetObjectIds();
-
-                    // 分类选择的对象
-                    List<ObjectId> instrumentAndValveList = new List<ObjectId>();
-                    List<ObjectId> pipeAndEquipList = new List<ObjectId>();
-
-                    foreach (ObjectId id in objectIds)
-                    {
-                        if (GsUtils.IsInstrumentOrValve(tr, id))
-                        {
-                            instrumentAndValveList.Add(id);
-                        }
-                        else if (GsUtils.IsPipeOrEquipment(tr, id))
-                        {
-                            pipeAndEquipList.Add(id);
-                        }
-                    }
-
-                    // 验证必须有且只能有一个管道或设备对象
-                    if (pipeAndEquipList.Count != 1)
-                    {
-                        UtilsCADActive.ShowPalletMessage("必须且只能选中一个设备或管道块");
-                        tr.Abort();
-                        return false;
-                    }
-
-                    // 获取管道或设备对象
-                    ObjectId pipeOrEquipId = pipeAndEquipList[0];
+                    List<ObjectId> instrumentAndValveObjectIds = selSet.GetObjectIds().ToList();
+                    instrumentAndValveObjectIds = instrumentAndValveObjectIds.Where(x => GsUtils.IsInstrumentOrValve(tr, x)).ToList();
                     
                     // 获取位置标识信息（管道编号或设备标签）
                     string locationInfo = GetLocationInfo(pipeOrEquipId);
@@ -98,7 +89,7 @@ namespace dataflow_cs.Business.Commands.GsLc
                     Point3d pipeOrEquipPosition = UtilsBlock.UtilsGetBlockBasePoint(pipeOrEquipId);
 
                     // 处理每个仪表和阀门对象
-                    foreach (ObjectId entityId in instrumentAndValveList)
+                    foreach (ObjectId entityId in instrumentAndValveObjectIds)
                     {
                         // 设置位置描述属性
                         Dictionary<string, string> propertyDict = new Dictionary<string, string>
