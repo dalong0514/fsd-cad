@@ -280,14 +280,14 @@ namespace dataflow_cs.Utils.CADUtils
         }
 
 
-        public static ObjectId UtilsAddXrecord(ObjectId id, string searchKey, string value)
+        public static ObjectId UtilsAddXDictionary(ObjectId id, string searchKey, string value)
         {
             TypedValueList values = new TypedValueList();
             values.Add(DxfCode.Text, value);
-            return UtilsAddXrecord(id, searchKey, values);
+            return UtilsAddXDictionary(id, searchKey, values);
         }
 
-        public static ObjectId UtilsAddXrecord(ObjectId id, string searchKey, TypedValueList values)
+        public static ObjectId UtilsAddXDictionary(ObjectId id, string searchKey, TypedValueList values)
         {
             DBDictionary dict = UtilsGetXDictionary(id);
 

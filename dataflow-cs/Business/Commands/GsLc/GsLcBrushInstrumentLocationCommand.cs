@@ -12,6 +12,7 @@ using dataflow_cs.Utils.CADUtils;
 using dataflow_cs.Utils.JigUtils;
 using dataflow_cs.Utils.ConstUtils;
 using Newtonsoft.Json.Linq;
+using dataflow_cs.Business.Utils;
 
 namespace dataflow_cs.Business.Commands.GsLc
 {
@@ -62,11 +63,11 @@ namespace dataflow_cs.Business.Commands.GsLc
 
                     foreach (ObjectId id in objectIds)
                     {
-                        if (IsInstrumentOrValve(tr, id))
+                        if (GsUtils.IsInstrumentOrValve(tr, id))
                         {
                             instrumentAndValveList.Add(id);
                         }
-                        else if (IsPipeOrEquipment(tr, id))
+                        else if (GsUtils.IsPipeOrEquipment(tr, id))
                         {
                             pipeAndEquipList.Add(id);
                         }
@@ -116,14 +117,14 @@ namespace dataflow_cs.Business.Commands.GsLc
                         JObject relativePosition = new JObject();
                         relativePosition["xdistance"] = xDistance.ToString();
                         relativePosition["ydistance"] = yDistance.ToString();
-                        UtilsCADActive.UtilsAddXrecord(entityId, "GsLcOnePointReCoordinate", relativePosition.ToString());
+                        UtilsCADActive.UtilsAddXDictionary(entityId, "GsLcOnePointReCoordinate", relativePosition.ToString());
 
                         // 根据对象类型设置图层
-                        if (IsInstrument(tr, entityId))
+                        if (GsUtils.IsInstrument(tr, entityId))
                         {
                             UtilsBlock.UtilsChangeBlockLayerName(entityId, InstrumentLocationFreezeLayer);
                         }
-                        else if (IsValve(tr, entityId))
+                        else if (GsUtils.IsValve(tr, entityId))
                         {
                             UtilsBlock.UtilsChangeBlockLayerName(entityId, ValveFreezeLayer);
                         }
@@ -140,85 +141,6 @@ namespace dataflow_cs.Business.Commands.GsLc
                     return false;
                 }
             }
-        }
-
-        /// <summary>
-        /// 判断对象是否为仪表或阀门
-        /// </summary>
-        /// <param name="tr">事务</param>
-        /// <param name="id">对象ID</param>
-        /// <returns>是否为仪表或阀门</returns>
-        private bool IsInstrumentOrValve(Transaction tr, ObjectId id)
-        {
-            return IsInstrument(tr, id) || IsValve(tr, id);
-        }
-
-        /// <summary>
-        /// 判断对象是否为仪表
-        /// </summary>
-        /// <param name="tr">事务</param>
-        /// <param name="id">对象ID</param>
-        /// <returns>是否为仪表</returns>
-        private bool IsInstrument(Transaction tr, ObjectId id)
-        {
-            BlockReference blockRef = tr.GetObject(id, OpenMode.ForRead) as BlockReference;
-            if (blockRef == null) return false;
-
-            string blockName = UtilsBlock.UtilsGetBlockName(id);
-            
-            // 判断是否是仪表类型
-            if (ConstBlockName.GsLcInstrumentClassList.Contains(blockName))
-            {
-                return true;
-            }
-            
-            return false;
-        }
-
-        /// <summary>
-        /// 判断对象是否为阀门
-        /// </summary>
-        /// <param name="tr">事务</param>
-        /// <param name="id">对象ID</param>
-        /// <returns>是否为阀门</returns>
-        private bool IsValve(Transaction tr, ObjectId id)
-        {
-            BlockReference blockRef = tr.GetObject(id, OpenMode.ForRead) as BlockReference;
-            if (blockRef == null) return false;
-
-            string blockName = UtilsBlock.UtilsGetBlockName(id);
-            
-            // 判断是否是仪表类型
-            if (blockName.StartsWith("GsLcValve", StringComparison.OrdinalIgnoreCase) && 
-                !ConstBlockName.GsLcInstrumentClassList.Contains(blockName))
-            {
-                return true;
-            }
-            
-            return false;
-        }
-
-        /// <summary>
-        /// 判断对象是否为管道或设备
-        /// </summary>
-        /// <param name="tr">事务</param>
-        /// <param name="id">对象ID</param>
-        /// <returns>是否为管道或设备</returns>
-        private bool IsPipeOrEquipment(Transaction tr, ObjectId id)
-        {
-            BlockReference blockRef = tr.GetObject(id, OpenMode.ForRead) as BlockReference;
-            if (blockRef == null) return false;
-
-            string blockName = UtilsBlock.UtilsGetBlockName(id);
-            
-            // 判断是否是管道或设备位号
-            if (ConstBlockName.GsLcPipeClassList.Contains(blockName) || 
-                ConstBlockName.GsLcEquipmentClassList.Contains(blockName))
-            {
-                return true;
-            }
-            
-            return false;
         }
 
         /// <summary>
