@@ -30,6 +30,10 @@ namespace dataflow_cs.Utils.ConstUtils
         /// 辅助管道所在图层
         /// </summary>
         public const string GsLcLayerNamePublicPipeLine = "0DataFlow-GsLcPublicPipeLine";
+        /// <summary>
+        /// 仪表联锁线所在图层
+        /// </summary>
+        public const string GsLcLayerNameInstrumentInterLockLine = "0DataFlow-GsLcInstrumentLine";
 
 
     }
