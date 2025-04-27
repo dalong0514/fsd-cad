@@ -381,7 +381,7 @@ namespace dataflow_cs.Utils.CADUtils
         /// 获取最后创建的对象
         /// </summary>
         /// <returns>选择结果</returns>
-        public static SelectionResult UtilsGetLastCreatedObject()
+        public static SelectionResult UtilsGetLastCreatedSelectionSet()
         {
             try
             {
@@ -400,7 +400,7 @@ namespace dataflow_cs.Utils.CADUtils
             catch (Exception ex)
             {
                 // 记录详细错误信息
-                System.Diagnostics.Debug.WriteLine($"UtilsGetLastCreatedObject 发生错误: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"UtilsGetLastCreatedSelectionSet 发生错误: {ex.Message}");
                 System.Diagnostics.Debug.WriteLine($"堆栈跟踪: {ex.StackTrace}");
                 
                 return new SelectionResult(null, PromptStatus.Error, ex.Message);

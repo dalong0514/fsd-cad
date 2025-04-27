@@ -721,5 +721,18 @@ namespace dataflow_cs.Utils.CADUtils
             
             return success;
         }
+
+        /// <summary>
+        /// 设置实体的图层
+        /// </summary>
+        /// <param name="entityId">实体ID</param>
+        /// <param name="layerName">图层名称</param>
+        public static void UtilsSetEntityLayer(ObjectId entityId, string layerName, Transaction tr)
+        {
+            // 获取实体
+            Entity entity = tr.GetObject(entityId, OpenMode.ForWrite) as Entity;
+            // 设置图层
+            entity.Layer = layerName;
+        }
     }
 } 

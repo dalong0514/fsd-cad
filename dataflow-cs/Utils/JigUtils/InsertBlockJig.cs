@@ -217,7 +217,8 @@ namespace dataflow_cs.Utils.JigUtils
                                 layerName, // 设置指定图层
                                 tr // 传入当前事务
                             );
-                            UtilsBlock.UtilsSetBlockWipeoutBackward(newBlockId, tr);
+                            // 自控相关的块如果区域覆盖全部后置有问题，直线会在圈圈上面显示 2025-04-27
+                            // UtilsBlock.UtilsSetBlockWipeoutBackward(newBlockId, tr);
 
                             // 提交事务，使块立即显示
                             tr.Commit();

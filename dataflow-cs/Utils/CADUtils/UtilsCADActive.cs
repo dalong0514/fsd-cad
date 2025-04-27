@@ -343,5 +343,34 @@ namespace dataflow_cs.Utils.CADUtils
                 return new Point3d();
             }
         }
+
+        /// <summary>
+        /// 获取最后创建的实体对象
+        /// </summary>
+        /// <returns>最后创建的实体对象</returns>
+        public static ObjectId UtilsGetLastCreatedEntity()
+        {
+            ObjectId lastEntityId = ObjectId.Null;
+
+            try
+            {
+                // 使用Autodesk.AutoCAD.Internal.Utils.EntLast()获取最后创建的实体
+                lastEntityId = Autodesk.AutoCAD.Internal.Utils.EntLast();
+                
+                // 如果没有找到实体，返回空ObjectId
+                if (lastEntityId == ObjectId.Null)
+                {
+                    WriteMessage("\n未找到最后创建的实体。");
+                }
+            }
+            catch (System.Exception ex)
+            {
+                // 发生错误时记录到命令行
+                WriteMessage("\n获取最后创建的实体时出错: {0}", ex.Message);
+            }
+
+            return lastEntityId;
+        }
+
     }
 }

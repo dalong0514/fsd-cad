@@ -51,12 +51,13 @@ namespace dataflow_cs.Business.Commands.GsLc
                     }
                     UtilsBlock.UtilsInsertBlock(ConstBlockName.GsLcAllBlocks, pointResult.Value);
                     // 获取最后插入的块引用ID
-                    SelectionSet selSet = UtilsSelectionSet.UtilsGetLastCreatedObject();
+                    SelectionSet selSet = UtilsSelectionSet.UtilsGetLastCreatedSelectionSet();
                     ObjectId insertedBlockId = selSet.GetObjectIds().FirstOrDefault();
                     UtilsBlock.UtilsExplodeBlock(insertedBlockId, tr);
                     // 方法2: 使用带连字符的命令版本以避免显示对话框
                     UtilsCADActive.Document.SendStringToExecute("WIPEOUT F OFF ", true, false, false);
-                    UtilsBlock.UtilsSetAllBlocksWipeoutBackward();
+                    // 自控相关的块如果区域覆盖全部后置有问题，直线会在圈圈上面显示 2025-04-27
+                    // UtilsBlock.UtilsSetAllBlocksWipeoutBackward();
                     
                     tr.Commit();
                 }
