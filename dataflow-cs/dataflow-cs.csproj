@@ -81,6 +81,7 @@
     <Compile Include="Business\Commands\Common\AddCustomMenuCommand.cs" />
     <Compile Include="Business\Commands\Common\LocateByHandleCommand.cs" />
     <Compile Include="Business\Commands\Common\TestTemplateCommand.cs" />
+    <Compile Include="Business\Commands\GsLc\GsLcBrushOuterPipeNumCommand.cs" />
     <Compile Include="Business\Commands\GsLc\GsLcBrushPipeFromToCommand.cs" />
     <Compile Include="Business\Commands\GsLc\GsLcBrushInstrumentLocationCommand.cs" />
     <Compile Include="Business\Commands\GsLc\GsLcDrawGraphCommand.cs" />

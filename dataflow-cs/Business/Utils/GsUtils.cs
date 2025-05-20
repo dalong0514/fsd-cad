@@ -243,5 +243,26 @@ namespace dataflow_cs.Business.Utils
             return UtilsBlock.UtilsGetAllObjectIdsByBlockNameList(ConstBlockName.GsLcPipeClassList);
         }
 
+        /// <summary>
+        /// 通过选择集获取外管的objectIds
+        /// </summary>
+        /// <param name="tr">事务</param>
+        /// <returns>外管的objectIds</returns>
+        public static List<ObjectId> GetOuterPipeObjectIdsBySelection()
+        {
+            return UtilsBlock.UtilsGetObjectIdsBySelectByBlockName(ConstBlockName.GsLcOuterPipeClassList);
+        }
+
+        /// <summary>
+        /// 获取所有管道的objectIds
+        /// </summary>
+        /// <param name="tr">事务</param>
+        /// <returns>管道或设备的objectIds</returns>
+        public static List<ObjectId> GetAllOuterPipeObjectIds()
+        {
+            return UtilsBlock.UtilsGetAllObjectIdsByBlockNameList(ConstBlockName.GsLcOuterPipeClassList);
+        }
+
+
     }
 }

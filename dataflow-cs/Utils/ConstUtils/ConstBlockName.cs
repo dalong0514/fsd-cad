@@ -331,6 +331,17 @@ namespace dataflow_cs.Utils.ConstUtils
             PipeArrowRight,
         };
 
+
+        ///<summary>
+        ///外管
+        ///</summary>summary>
+        public static List<string> GsLcOuterPipeClassList = new List<string>
+        {
+            "OuterPipeLeft",
+            "OuterPipeRight",
+            "OuterPipeDoubleArrow",
+        };
+
         ///<summary>
         ///设备和管道的合集
         ///</summary>summary>

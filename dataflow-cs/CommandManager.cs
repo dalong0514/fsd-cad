@@ -40,6 +40,7 @@ namespace dataflow_cs
                 RegisterCommandHandler(new GsLcInsertAllElementBlockCommand());
                 RegisterCommandHandler(new GsLcBrushInstrumentLocationCommand());
                 RegisterCommandHandler(new GsLcBrushPipeFromToCommand());
+                RegisterCommandHandler(new GsLcBrushOuterPipeNumCommand());
 
                 // 管道编号
                 RegisterCommandHandler(new GsLcInsertPipeNumBlockCommand());
@@ -728,6 +729,15 @@ namespace dataflow_cs
         public void DLGsLcBrushPipeFromTo()
         {
             ExecuteCommand("DLGsLcBrushPipeFromTo");
+        }
+
+        /// <summary>
+        /// 刷管道编号到外管块
+        /// </summary>
+        [CommandMethod("DLGsLcBrushOuterPipeNum")]
+        public void DLGsLcBrushOuterPipeNum()
+        {
+            ExecuteCommand("DLGsLcBrushOuterPipeNum");
         }
 
         /// <summary>
