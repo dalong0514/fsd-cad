@@ -7,6 +7,7 @@ using System.Text;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Geometry;
 using Newtonsoft.Json.Linq;
+using Autodesk.AutoCAD.Internal;
 
 namespace dataflow_cs.Utils.CADUtils
 {
@@ -1017,6 +1018,35 @@ namespace dataflow_cs.Utils.CADUtils
             }
             
             return explodedEntityIds;
+        }
+
+        /// <summary>
+        /// 获取打散块的实体列表 自陈骏的代码 2025-05-20
+        /// </summary>
+        /// <param name="explodedBr">打散块的引用</param>
+        /// <returns>打散块的实体列表</returns>
+        public static List<Entity> UtilsExplodeBlockReference(BlockReference explodedBr)
+        {
+            if (explodedBr == null)
+                return new List<Entity>();
+
+            ObjectId lastId = Autodesk.AutoCAD.Internal.Utils.EntLast();
+            explodedBr.ExplodeToOwnerSpace();
+            List<Entity> TDbEntities = new List<Entity>();
+            Entity tempEnt = Autodesk.AutoCAD.Internal.Utils.EntNext(lastId, true).GetObject(OpenMode.ForRead) as Entity;
+            TDbEntities.Add(tempEnt);
+            ObjectId objectId = Autodesk.AutoCAD.Internal.Utils.EntNext(tempEnt.Id, true);
+            while (!objectId.IsNull)
+            {
+                tempEnt = objectId.GetObject(OpenMode.ForRead) as Entity;
+                objectId = Autodesk.AutoCAD.Internal.Utils.EntNext(tempEnt.Id, true);
+                TDbEntities.Add(tempEnt);
+            }
+            TDbEntities = TDbEntities.Distinct().ToList();
+            explodedBr.UpgradeOpen();
+            explodedBr.Erase();
+            explodedBr.DowngradeOpen();
+            return TDbEntities;
         }
 
         /// <summary>

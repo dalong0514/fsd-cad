@@ -52,8 +52,12 @@ namespace dataflow_cs.Business.Commands.GsLc
                     UtilsBlock.UtilsInsertBlock(ConstBlockName.GsLcAllBlocks, pointResult.Value);
                     // 获取最后插入的块引用ID
                     SelectionSet selSet = UtilsSelectionSet.UtilsGetLastCreatedSelectionSet();
-                    ObjectId insertedBlockId = selSet.GetObjectIds().FirstOrDefault();
-                    UtilsBlock.UtilsExplodeBlock(insertedBlockId, tr);
+                    
+                    editor.SetImpliedSelection(selSet.GetObjectIds());
+                    
+                    // 调用AutoCAD自带的explode命令，使用已选择的块
+                    UtilsCADActive.Document.SendStringToExecute("_.EXPLODE ", true, false, false);
+
                     // 方法2: 使用带连字符的命令版本以避免显示对话框
                     UtilsCADActive.Document.SendStringToExecute("WIPEOUT F OFF ", true, false, false);
                     // 自控相关的块如果区域覆盖全部后置有问题，直线会在圈圈上面显示 2025-04-27
