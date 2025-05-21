@@ -54,7 +54,9 @@ namespace dataflow_cs.Business.Commands.GsLc
                     SelectionSet selSet = UtilsSelectionSet.UtilsGetLastCreatedSelectionSet();
                     
                     ObjectId insertedBlockId = selSet.GetObjectIds().FirstOrDefault();
-                    UtilsBlock.UtilsExplodeBlock(insertedBlockId, tr);
+                    // 根据insertedBlockId获得块参照BlockReference
+                    BlockReference explodedBr = tr.GetObject(insertedBlockId, OpenMode.ForRead) as BlockReference;
+                    UtilsBlock.UtilsExplodeBlockReference(explodedBr);
 
                     // 方法2: 使用带连字符的命令版本以避免显示对话框
                     UtilsCADActive.Document.SendStringToExecute("WIPEOUT F OFF ", true, false, false);
