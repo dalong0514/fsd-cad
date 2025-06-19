@@ -11,14 +11,9 @@ namespace dataflow_cs.Utils.ConstUtils
         /// 基本接口
         /// </summary>
         /// 
-#if false
-        public const string BasicURL = "http://192.168.1.38:9093/";
-#else
+
         public const string BasicURL = "http://192.168.1.38:9092/";
 
-        //public const string BasicURL = "http://192.168.137.28:9093/";
-
-#endif
         /// <summary>
         /// 梁有关接口
         /// </summary>

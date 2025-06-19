@@ -22,6 +22,12 @@ namespace dataflow_cs.Utils.ConstUtils
         public static string AssemblyParentParentDirectory = UtilsCommon.UtilsGetAssemblyParentParentDirectory();
 
         /// <summary>
+        /// 配置文件路径
+        /// </summary>
+        public static string ConfigFilePath = Path.Combine(AssemblyParentParentDirectory, "SystemConfig.json");
+        // public const string ConfigFilePath = @"D:\fsd-cad\SystemConfig.json";
+
+        /// <summary>
         /// 工艺数据流组件块文件路径
         /// </summary>
         public static string GsLcBlocksPath = Path.Combine(AssemblyParentDirectory, "allBlocks", "GsLcBlocks.dwg");
