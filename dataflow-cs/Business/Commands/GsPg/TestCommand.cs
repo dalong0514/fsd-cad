@@ -9,6 +9,7 @@ using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Geometry;
 using System.Collections.Generic;
 using System.Linq;
+using dataflow_cs.Utils.ConstUtils;
 
 namespace dataflow_cs.Business.Commands.GsPg
 {
@@ -36,10 +37,13 @@ namespace dataflow_cs.Business.Commands.GsPg
             using (var tr = UtilsCADActive.Database.TransactionManager.StartTransaction())
             {
                 // TestUtilsInsertBlock(editor, database);
-                SelectionSet selSet = UtilsSelectionSet.UtilsGetAllBlockSelectionSet();
-                List<ObjectId> objectIds = selSet.GetObjectIds().ToList();
-                objectIds.ForEach(id => UtilsBlock.UtilsConvertBlockLinesToPolylines(id, tr, 0.5));
-                editor.WriteMessage("\n转换完成");
+                // SelectionSet selSet = UtilsSelectionSet.UtilsGetAllBlockSelectionSet();
+                // List<ObjectId> objectIds = selSet.GetObjectIds().ToList();
+                // objectIds.ForEach(id => UtilsBlock.UtilsConvertBlockLinesToPolylines(id, tr, 0.5));
+                // editor.WriteMessage("\n转换完成");
+                string baseurl = ConstURL.BasicURL;
+                editor.WriteMessage($"\nbaseurl: {baseurl}");
+
 
                 tr.Commit();
 
