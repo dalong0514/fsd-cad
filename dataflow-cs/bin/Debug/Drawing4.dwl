@@ -1,3 +1,0 @@
-dell
-DALONG-ALIENWAR 
-2022Äê3ÔÂ21ÈÕ  11:00:13
