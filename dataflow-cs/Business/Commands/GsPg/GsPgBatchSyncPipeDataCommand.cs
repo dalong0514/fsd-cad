@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using dataflow_cs.Utils.ConstUtils;
 
 
 namespace dataflow_cs.Business.Commands.GsPg
@@ -1158,15 +1159,17 @@ namespace dataflow_cs.Business.Commands.GsPg
                 _processedDoublePipeLineIds.Clear();
                 _processedDoublePipeElbowObjectIds.Clear();
 
+                string frameName = ConstBlockName.FrameName;
+
                 UtilsCADActive.Editor.WriteMessage("\n请选择绿色箭头辅助管道块");
                 List<ObjectId> pipeNumObjectIds = UtilsBlock.UtilsGetObjectIdsBySelectByBlockName("GsPgPipeElementArrowAssist").ToList();
 
                 List<ObjectId> allBlockIds = UtilsBlock.UtilsGetAllBlockObjectIds();
                 List<ObjectId> allPolylineObjectIds = UtilsPolyline.UtilsGetAllObjectIdsByLayerName("0DataFlow-GsPgPipeLine*");
 
-                List<string> blockNameList = new List<string> { "GeYuanFrame", "GsPgPipeElementElbow", "GsPgPipeElementArrowAssist", "GsPgValve", "GsPgPipeElementDoublePipeLine", "GsPgPipeElementElbowDoubleLine" };
+                List<string> blockNameList = new List<string> { frameName, "GsPgPipeElementElbow", "GsPgPipeElementArrowAssist", "GsPgValve", "GsPgPipeElementDoublePipeLine", "GsPgPipeElementElbowDoubleLine" };
                 Dictionary<string, List<ObjectId>> allObjectIdsGroups = UtilsBlock.UtilsGetAllObjectIdsGroupsByBlockNameList(allBlockIds, blockNameList, false);
-                List<ObjectId> allGeYuanDrawObjectIds = allObjectIdsGroups["GeYuanFrame"];
+                List<ObjectId> allGeYuanDrawObjectIds = allObjectIdsGroups[frameName];
                 List<ObjectId> allPipeElbowObjectIds = allObjectIdsGroups["GsPgPipeElementElbow"];
                 List<ObjectId> allPipeArrowAssistObjectIds = allObjectIdsGroups["GsPgPipeElementArrowAssist"];
                 List<ObjectId> allValveObjectIds = allObjectIdsGroups["GsPgValve"];

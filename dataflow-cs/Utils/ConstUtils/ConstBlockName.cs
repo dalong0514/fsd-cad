@@ -2,11 +2,57 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.IO;
+using Newtonsoft.Json.Linq;
+using dataflow_cs.Utils.CADUtils;
 
 namespace dataflow_cs.Utils.ConstUtils
 {
     internal class ConstBlockName
     {
+        public static string ConfigFilePath = ConstFileName.ConfigFilePath;
+
+        /// <summary>
+        /// 从配置文件读取图框名称
+        /// </summary>
+        private static string _frameName = null;
+        public static string FrameName 
+        { 
+            get 
+            {
+                if (_frameName == null)
+                {
+                    _frameName = GetFrameNameFromConfig();
+                }
+                return _frameName;
+            }
+        }
+
+        /// <summary>
+        /// 从配置文件中读取图框名称
+        /// </summary>
+        /// <returns>配置文件中的frame_name字段值，如果读取失败则返回默认值</returns>
+        private static string GetFrameNameFromConfig()
+        {
+            try
+            {
+                if (File.Exists(ConfigFilePath))
+                {
+                    string jsonContent = File.ReadAllText(ConfigFilePath);
+                    JObject config = JObject.Parse(jsonContent);
+                    string frameName = config.UtilsGetStrValue("frame_name");
+                }
+            }
+            catch (Exception ex)
+            {
+                // 如果读取配置文件失败，记录错误但不抛出异常
+                System.Diagnostics.Debug.WriteLine($"读取配置文件失败: {ex.Message}");
+            }
+            
+            // 如果配置文件不存在或读取失败，返回默认值
+            return "GeYuanFrame";
+        }
+
         /// 工艺流程阀门管架块名汇总
         
         /// <summary>

@@ -1,8 +1,25 @@
 {
-"baseurl": "http://192.168.0.159:9092/",
-"professionname": "工艺",
-"dwgno": "S23C60C-06-04-19-03",
-"projectnum": "S23C60C",
-"monomernum": "06",
-"profession": "GC"
+    "baseurl": "http://192.168.10.101:9092/",
+    "frame_name": "GeYuanFrame",
+    "project_info": {
+        "drawname": "drawname",
+        "projectname": "projectname",
+        "monomername": "monomername",
+        "projectmanager": "projectmanager",
+        "professionalmanager": "professionalmanager",
+        "designer": "designer",
+        "checker": "checker",
+        "verifier": "verifier",
+        "approver": "approver",
+        "scale": "scale",
+        "pt": "pt",
+        "ct": "ct",
+        "designStage": "designStage",
+        "professionname": "professionname",
+        "dwgno": "dwgno",
+        "projectnum": "projectnum",
+        "monomernum": "monomernum",
+        "profession": "profession"
+    },
+    "profession": "xx"
 }

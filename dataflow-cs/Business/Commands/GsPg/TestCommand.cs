@@ -42,8 +42,9 @@ namespace dataflow_cs.Business.Commands.GsPg
                 // objectIds.ForEach(id => UtilsBlock.UtilsConvertBlockLinesToPolylines(id, tr, 0.5));
                 // editor.WriteMessage("\n转换完成");
                 string baseurl = ConstURL.BasicURL;
+                string frameName = ConstBlockName.FrameName;
                 editor.WriteMessage($"\nbaseurl: {baseurl}");
-
+                editor.WriteMessage($"\nframeName: {frameName}");
 
                 tr.Commit();
 
