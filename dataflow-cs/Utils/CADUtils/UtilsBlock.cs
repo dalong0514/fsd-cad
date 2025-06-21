@@ -8,11 +8,58 @@ using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Geometry;
 using Newtonsoft.Json.Linq;
 using Autodesk.AutoCAD.Internal;
+using System.Text.RegularExpressions;
 
 namespace dataflow_cs.Utils.CADUtils
 {
     public static class UtilsBlock
     {
+        /// <summary>
+        /// 通配符匹配辅助方法
+        /// </summary>
+        /// <param name="text">要匹配的文本</param>
+        /// <param name="pattern">通配符模式，支持*和?</param>
+        /// <returns>是否匹配</returns>
+        private static bool IsWildcardMatch(string text, string pattern)
+        {
+            if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(pattern))
+                return false;
+
+            // 转换通配符模式为正则表达式
+            // * 匹配任意数量的字符
+            // ? 匹配单个字符
+            string regexPattern = "^" + Regex.Escape(pattern)
+                .Replace("\\*", ".*")
+                .Replace("\\?", ".") + "$";
+            
+            return Regex.IsMatch(text, regexPattern, RegexOptions.IgnoreCase);
+        }
+
+        /// <summary>
+        /// 块名匹配辅助方法
+        /// </summary>
+        /// <param name="blockName">实际块名</param>
+        /// <param name="pattern">匹配模式</param>
+        /// <param name="matchType">匹配类型：0=完全匹配，1=包含匹配，2=通配符匹配</param>
+        /// <returns>是否匹配</returns>
+        private static bool IsBlockNameMatch(string blockName, string pattern, int matchType)
+        {
+            if (string.IsNullOrEmpty(blockName) || string.IsNullOrEmpty(pattern))
+                return false;
+
+            switch (matchType)
+            {
+                case 0: // 完全匹配
+                    return string.Equals(blockName, pattern, StringComparison.OrdinalIgnoreCase);
+                case 1: // 包含匹配
+                    return blockName.Contains(pattern);
+                case 2: // 通配符匹配
+                    return IsWildcardMatch(blockName, pattern);
+                default:
+                    return false;
+            }
+        }
+
         /// <summary>
         /// 获取块的基准点坐标
         /// </summary>
@@ -310,10 +357,11 @@ namespace dataflow_cs.Utils.CADUtils
         /// <summary>
         /// 通过用户选择获取指定名称的块的ObjectId列表
         /// </summary>
-        /// <param name="blockName">块名称</param>
+        /// <param name="blockName">块名称或通配符模式</param>
         /// <param name="isIdentical">是否完全匹配，true为完全匹配，false为包含匹配</param>
+        /// <param name="useWildcard">是否使用通配符匹配，支持*和?符号</param>
         /// <returns>匹配的块ObjectId列表</returns>
-        public static List<ObjectId> UtilsGetObjectIdsBySelectByBlockName(string blockName, bool isIdentical = true)
+        public static List<ObjectId> UtilsGetObjectIdsBySelectByBlockName(string blockName, bool isIdentical = true, bool useWildcard = false)
         {
             // 任务1: 在AutoCAD中获得块实体对象的选择集
             SelectionSet selSet = UtilsSelectionSet.UtilsGetBlockSelectionSet();
@@ -322,18 +370,10 @@ namespace dataflow_cs.Utils.CADUtils
             // 任务2: 根据块实体对象的选择集获取所有块实体对象的所有属性值
             if (selSet != null)
             {
-                if (isIdentical)
-                {
-                    blockIds = selSet.GetObjectIds()
-                        .Where(ObjectId => ObjectId != null && UtilsGetBlockName(ObjectId) == blockName)
-                        .ToList();
-                }
-                else
-                {
-                    blockIds = selSet.GetObjectIds()
-                        .Where(ObjectId => ObjectId != null && UtilsGetBlockName(ObjectId).Contains(blockName))
-                        .ToList();
-                }
+                int matchType = useWildcard ? 2 : (isIdentical ? 0 : 1);
+                blockIds = selSet.GetObjectIds()
+                    .Where(ObjectId => ObjectId != null && IsBlockNameMatch(UtilsGetBlockName(ObjectId), blockName, matchType))
+                    .ToList();
             }
             return blockIds;
         }
@@ -341,10 +381,11 @@ namespace dataflow_cs.Utils.CADUtils
         /// <summary>
         /// 通过用户选择获取指定名称列表中的块的ObjectId列表
         /// </summary>
-        /// <param name="blockNameList">块名称列表</param>
+        /// <param name="blockNameList">块名称列表或通配符模式列表</param>
         /// <param name="isIdentical">是否完全匹配，true为完全匹配，false为包含匹配</param>
+        /// <param name="useWildcard">是否使用通配符匹配，支持*和?符号</param>
         /// <returns>匹配的块ObjectId列表</returns>
-        public static List<ObjectId> UtilsGetObjectIdsBySelectByBlockName(List<string> blockNameList, bool isIdentical = true)
+        public static List<ObjectId> UtilsGetObjectIdsBySelectByBlockName(List<string> blockNameList, bool isIdentical = true, bool useWildcard = false)
         {
             // 任务1: 在AutoCAD中获得块实体对象的选择集
             SelectionSet selSet = UtilsSelectionSet.UtilsGetBlockSelectionSet();
@@ -353,18 +394,10 @@ namespace dataflow_cs.Utils.CADUtils
             // 任务2: 根据块实体对象的选择集获取所有块实体对象的所有属性值
             if (selSet != null)
             {
-                if (isIdentical)
-                {
-                    blockIds = selSet.GetObjectIds()
-                        .Where(ObjectId => ObjectId != null && blockNameList.Contains(UtilsGetBlockName(ObjectId)))
-                        .ToList();
-                }
-                else
-                {
-                    blockIds = selSet.GetObjectIds()
-                        .Where(ObjectId => ObjectId != null && blockNameList.Any(name => UtilsGetBlockName(ObjectId).Contains(name)))
-                        .ToList();
-                }
+                int matchType = useWildcard ? 2 : (isIdentical ? 0 : 1);
+                blockIds = selSet.GetObjectIds()
+                    .Where(ObjectId => ObjectId != null && blockNameList.Any(name => IsBlockNameMatch(UtilsGetBlockName(ObjectId), name, matchType)))
+                    .ToList();
             }
             return blockIds;
         }
@@ -382,10 +415,11 @@ namespace dataflow_cs.Utils.CADUtils
         /// <summary>
         /// 获取当前图纸中指定名称的所有块的ObjectId列表
         /// </summary>
-        /// <param name="blockName">块名称</param>
+        /// <param name="blockName">块名称或通配符模式</param>
         /// <param name="isIdentical">是否完全匹配，true为完全匹配，false为包含匹配</param>
+        /// <param name="useWildcard">是否使用通配符匹配，支持*和?符号</param>
         /// <returns>匹配的块ObjectId列表</returns>
-        public static List<ObjectId> UtilsGetAllObjectIdsByBlockName(string blockName, bool isIdentical = true)
+        public static List<ObjectId> UtilsGetAllObjectIdsByBlockName(string blockName, bool isIdentical = true, bool useWildcard = false)
         {
             // 任务1: 在AutoCAD中获得块实体对象的选择集
             SelectionSet selSet = UtilsSelectionSet.UtilsGetAllBlockSelectionSet();
@@ -394,28 +428,21 @@ namespace dataflow_cs.Utils.CADUtils
             // 任务2: 根据块实体对象的选择集获取所有块实体对象的所有属性值
             if (selSet != null)
             {
-                if (isIdentical)
-                {
-                    blockIds = selSet.GetObjectIds()
-                        .Where(objectId => objectId != null && UtilsGetBlockName(objectId) == blockName)
-                        .ToList();
-                }
-                else
-                {
-                    blockIds = selSet.GetObjectIds()
-                        .Where(objectId => objectId != null && UtilsGetBlockName(objectId).Contains(blockName))
-                        .ToList();
-                }
+                int matchType = useWildcard ? 2 : (isIdentical ? 0 : 1);
+                blockIds = selSet.GetObjectIds()
+                    .Where(objectId => objectId != null && IsBlockNameMatch(UtilsGetBlockName(objectId), blockName, matchType))
+                    .ToList();
             }
             return blockIds;
         }
         /// <summary>
         /// 获取当前图纸中指定名称的所有块的ObjectId列表
         /// </summary>
-        /// <param name="blockNameList">块名称列表</param>
+        /// <param name="blockNameList">块名称列表或通配符模式列表</param>
         /// <param name="isIdentical">是否完全匹配，true为完全匹配，false为包含匹配</param>
+        /// <param name="useWildcard">是否使用通配符匹配，支持*和?符号</param>
         /// <returns>匹配的块ObjectId列表</returns>
-        public static List<ObjectId> UtilsGetAllObjectIdsByBlockName(List<string> blockNameList, bool isIdentical = true)
+        public static List<ObjectId> UtilsGetAllObjectIdsByBlockName(List<string> blockNameList, bool isIdentical = true, bool useWildcard = false)
         {
             // 任务1: 在AutoCAD中获得块实体对象的选择集
             SelectionSet selSet = UtilsSelectionSet.UtilsGetAllBlockSelectionSet();
@@ -426,7 +453,7 @@ namespace dataflow_cs.Utils.CADUtils
             {
                 foreach (string blockName in blockNameList)
                 {
-                    blockIds.AddRange(UtilsGetAllObjectIdsByBlockName(blockName, isIdentical));
+                    blockIds.AddRange(UtilsGetAllObjectIdsByBlockName(blockName, isIdentical, useWildcard));
                 }
             }
             return blockIds.Distinct().ToList(); // 返回去重后的结果
@@ -436,24 +463,18 @@ namespace dataflow_cs.Utils.CADUtils
         /// 从指定的块ObjectId列表中筛选出指定名称的块
         /// </summary>
         /// <param name="blockIds">要筛选的块ObjectId列表</param>
-        /// <param name="blockName">要筛选的块名称</param>
+        /// <param name="blockName">要筛选的块名称或通配符模式</param>
         /// <param name="isIdentical">是否完全匹配，true为完全匹配，false为包含匹配</param>
+        /// <param name="useWildcard">是否使用通配符匹配，支持*和?符号</param>
         /// <returns>匹配的块ObjectId列表</returns>
-        public static List<ObjectId> UtilsGetAllObjectIdsByBlockName(List<ObjectId> blockIds, string blockName, bool isIdentical = true)
+        public static List<ObjectId> UtilsGetAllObjectIdsByBlockName(List<ObjectId> blockIds, string blockName, bool isIdentical = true, bool useWildcard = false)
         {
             // 任务2: 根据块实体对象的选择集获取所有块实体对象的所有属性值
             if (blockIds != null)
             {
-                if (isIdentical)
-                {
-                    blockIds = blockIds.Where(objectId => UtilsGetBlockName(objectId) == blockName)
-                        .ToList();
-                }
-                else
-                {
-                    blockIds = blockIds.Where(objectId => UtilsGetBlockName(objectId).Contains(blockName))
-                        .ToList();
-                }
+                int matchType = useWildcard ? 2 : (isIdentical ? 0 : 1);
+                blockIds = blockIds.Where(objectId => IsBlockNameMatch(UtilsGetBlockName(objectId), blockName, matchType))
+                    .ToList();
             }
             return blockIds;
         }
@@ -461,10 +482,11 @@ namespace dataflow_cs.Utils.CADUtils
         /// <summary>
         /// 根据块名称列表获取匹配的所有块的ObjectId列表
         /// </summary>
-        /// <param name="blockNameList">块名称列表</param>
+        /// <param name="blockNameList">块名称列表或通配符模式列表</param>
         /// <param name="isIdentical">是否完全匹配，true为完全匹配，false为包含匹配</param>
+        /// <param name="useWildcard">是否使用通配符匹配，支持*和?符号</param>
         /// <returns>匹配的块ObjectId列表（已去重）</returns>
-        public static List<ObjectId> UtilsGetAllObjectIdsByBlockNameList(List<string> blockNameList, bool isIdentical = true)
+        public static List<ObjectId> UtilsGetAllObjectIdsByBlockNameList(List<string> blockNameList, bool isIdentical = true, bool useWildcard = false)
         {
             // 任务1: 在AutoCAD中获得块实体对象的选择集
             List<ObjectId> allBlockIds = UtilsGetAllBlockObjectIds();
@@ -473,7 +495,7 @@ namespace dataflow_cs.Utils.CADUtils
             // 遍历块名列表，获取每个块名对应的ObjectId
             foreach (string blockName in blockNameList)
             {
-                var blockIds = UtilsGetAllObjectIdsByBlockName(allBlockIds, blockName, isIdentical);
+                var blockIds = UtilsGetAllObjectIdsByBlockName(allBlockIds, blockName, isIdentical, useWildcard);
                 resultBlockIds.AddRange(blockIds);
             }
 
@@ -485,10 +507,11 @@ namespace dataflow_cs.Utils.CADUtils
         /// 根据块名称列表将指定的块ObjectId分组
         /// </summary>
         /// <param name="blockIds">要分组的块ObjectId列表</param>
-        /// <param name="blockNameList">块名称列表</param>
+        /// <param name="blockNameList">块名称列表或通配符模式列表</param>
         /// <param name="isIdentical">是否完全匹配，true为完全匹配，false为包含匹配</param>
+        /// <param name="useWildcard">是否使用通配符匹配，支持*和?符号</param>
         /// <returns>按块名称分组的ObjectId字典</returns>
-        public static Dictionary<string, List<ObjectId>> UtilsGetAllObjectIdsGroupsByBlockNameList(List<ObjectId> blockIds, List<string> blockNameList, bool isIdentical = true)
+        public static Dictionary<string, List<ObjectId>> UtilsGetAllObjectIdsGroupsByBlockNameList(List<ObjectId> blockIds, List<string> blockNameList, bool isIdentical = true, bool useWildcard = false)
         {
             Dictionary<string, List<ObjectId>> objectIdsGroups = new Dictionary<string, List<ObjectId>>();
 
@@ -511,10 +534,11 @@ namespace dataflow_cs.Utils.CADUtils
 
                 string currentBlockName = UtilsGetBlockName(objectId);
 
-                // 根据isIdentical标志，进行精确匹配或包含匹配
+                // 根据匹配类型进行匹配
                 foreach (var pair in objectIdsGroups)
                 {
-                    bool match = isIdentical ? currentBlockName == pair.Key : currentBlockName.Contains(pair.Key);
+                    int matchType = useWildcard ? 2 : (isIdentical ? 0 : 1);
+                    bool match = IsBlockNameMatch(currentBlockName, pair.Key, matchType);
 
                     if (match)
                     {
@@ -534,10 +558,11 @@ namespace dataflow_cs.Utils.CADUtils
         /// 在指定范围内通过交叉窗口选择获取指定名称的块的ObjectId列表
         /// </summary>
         /// <param name="extents">选择范围</param>
-        /// <param name="blockName">块名称</param>
+        /// <param name="blockName">块名称或通配符模式</param>
         /// <param name="isIdentical">是否完全匹配，true为完全匹配，false为包含匹配</param>
+        /// <param name="useWildcard">是否使用通配符匹配，支持*和?符号</param>
         /// <returns>匹配的块ObjectId列表</returns>
-        public static List<ObjectId> UtilsGetAllObjectIdsByBlockNameByCrossingWindow(Extents3d extents, string blockName, bool isIdentical = true)
+        public static List<ObjectId> UtilsGetAllObjectIdsByBlockNameByCrossingWindow(Extents3d extents, string blockName, bool isIdentical = true, bool useWildcard = false)
         {
             try
             {
@@ -548,18 +573,10 @@ namespace dataflow_cs.Utils.CADUtils
                 // 任务2: 根据块实体对象的选择集获取所有块实体对象的所有属性值
                 if (selSet != null)
                 {
-                    if (isIdentical)
-                    {
-                        blockIds = selSet.GetObjectIds()
-                            .Where(objectId => objectId != null && UtilsGetBlockName(objectId) == blockName)
-                            .ToList();
-                    }
-                    else
-                    {
-                        blockIds = selSet.GetObjectIds()
-                            .Where(objectId => objectId != null && UtilsGetBlockName(objectId).Contains(blockName))
-                            .ToList();
-                    }
+                    int matchType = useWildcard ? 2 : (isIdentical ? 0 : 1);
+                    blockIds = selSet.GetObjectIds()
+                        .Where(objectId => objectId != null && IsBlockNameMatch(UtilsGetBlockName(objectId), blockName, matchType))
+                        .ToList();
                 }
                 return blockIds;
             }
