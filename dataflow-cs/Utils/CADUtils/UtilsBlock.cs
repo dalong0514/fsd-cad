@@ -810,6 +810,111 @@ namespace dataflow_cs.Utils.CADUtils
         }
 
         /// <summary>
+        /// 获得块参照中的所有多行文本实体(MTEXT)的文本内容（支持递归获取嵌套块参照）
+        /// </summary>
+        /// <param name="blockRefId">块参照的ObjectId</param>
+        /// <returns>多行文本实体的文本内容</returns>
+        public static string UtilsGetBlockMTextContent(ObjectId blockRefId)
+        {
+            return UtilsGetBlockMTextContentRecursive(blockRefId, new HashSet<ObjectId>(), 0);
+        }
+
+        /// <summary>
+        /// 递归获得块参照中的所有多行文本实体(MTEXT)的文本内容
+        /// </summary>
+        /// <param name="blockRefId">块参照的ObjectId</param>
+        /// <param name="visitedBlocks">已访问的块定义集合，用于防止循环引用</param>
+        /// <param name="depth">当前递归深度</param>
+        /// <param name="maxDepth">最大递归深度，默认为10</param>
+        /// <returns>多行文本实体的文本内容</returns>
+        private static string UtilsGetBlockMTextContentRecursive(ObjectId blockRefId, HashSet<ObjectId> visitedBlocks, int depth, int maxDepth = 10)
+        {
+            try
+            {
+                // 防止递归过深
+                if (depth > maxDepth)
+                {
+                    UtilsCADActive.WriteMessage($"\n警告：递归深度超过限制({maxDepth})，停止继续递归。");
+                    return string.Empty;
+                }
+
+                using (Transaction tr = UtilsCADActive.Database.TransactionManager.StartTransaction())
+                {
+                    // 获取块参照对象
+                    BlockReference blockRef = tr.GetObject(blockRefId, OpenMode.ForRead) as BlockReference;
+                    if (blockRef == null)
+                    {
+                        return string.Empty;
+                    }
+                    
+                    // 获取块定义
+                    ObjectId blockDefId = blockRef.IsDynamicBlock ? blockRef.DynamicBlockTableRecord : blockRef.BlockTableRecord;
+                    
+                    // 防止循环引用
+                    if (visitedBlocks.Contains(blockDefId))
+                    {
+                        return string.Empty;
+                    }
+                    
+                    visitedBlocks.Add(blockDefId);
+                    
+                    BlockTableRecord blockDef = tr.GetObject(blockDefId, OpenMode.ForRead) as BlockTableRecord;
+                    if (blockDef == null)
+                    {
+                        visitedBlocks.Remove(blockDefId);
+                        return string.Empty;
+                    }
+                    
+                    StringBuilder textContent = new StringBuilder();
+                    
+                    // 遍历块定义中的所有实体
+                    foreach (ObjectId entityId in blockDef)
+                    {
+                        Entity entity = tr.GetObject(entityId, OpenMode.ForRead) as Entity;
+                        
+                        // 检查是否是多行文本实体
+                        if (entity is MText mtext)
+                        {
+                            if (!string.IsNullOrEmpty(mtext.Contents))
+                            {
+                                if (textContent.Length > 0)
+                                {
+                                    textContent.AppendLine(); // 添加换行符分隔不同的MTEXT内容
+                                }
+                                textContent.Append(mtext.Contents);
+                            }
+                        }
+                        // 检查是否是嵌套的块参照
+                        else if (entity is BlockReference nestedBlockRef)
+                        {
+                            // 递归获取嵌套块参照中的多行文本内容
+                            string nestedContent = UtilsGetBlockMTextContentRecursive(nestedBlockRef.ObjectId, visitedBlocks, depth + 1, maxDepth);
+                            if (!string.IsNullOrEmpty(nestedContent))
+                            {
+                                if (textContent.Length > 0)
+                                {
+                                    textContent.AppendLine(); // 添加换行符分隔不同的内容
+                                }
+                                textContent.Append(nestedContent);
+                            }
+                        }
+                    }
+                    
+                    // 从访问集合中移除当前块定义，允许在其他分支中重新访问
+                    visitedBlocks.Remove(blockDefId);
+                    
+                    tr.Commit();
+                    return textContent.ToString();
+                }
+            }
+            catch (Exception ex)
+            {
+                UtilsCADActive.WriteMessage($"\n获取块中多行文本内容时发生错误: {ex.Message}");
+                return string.Empty;
+            }
+        }
+
+        /// <summary>
         /// 将块参照中的所有直线实体(LINE)转换为多段线实体(LWPOLYLINE)，并设置线宽
         /// </summary>
         /// <param name="blockRefId">块参照的ObjectId</param>

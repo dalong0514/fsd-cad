@@ -53,8 +53,11 @@ namespace dataflow_cs.Business.Commands.GsPg
                 PromptSelectionResult selResult = editor.GetSelection();
 
                 ObjectId objectId = selResult.Value.GetObjectIds().FirstOrDefault();
-                JObject jObject = UtilsCommon.UtilsGetDraFrameInfoJObjectByXdata(objectId, "AcDbBlockRepETag");
-                editor.WriteMessage($"\n块的扩展数据为: {jObject}");
+                // JObject jObject = UtilsCommon.UtilsGetDraFrameInfoJObjectByXdata(objectId, "AcDbBlockRepETag");
+                // editor.WriteMessage($"\n块的扩展数据为: {jObject}");
+
+                string mTextContent = UtilsBlock.UtilsGetBlockMTextContent(objectId);
+                editor.WriteMessage($"\n块的文本内容为: {mTextContent}");
 
                 tr.Commit();
 
