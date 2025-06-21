@@ -656,43 +656,6 @@ namespace dataflow_cs.Utils.CADUtils
             if (blockRef == null) return;
             blockRef.ScaleFactors = new Scale3d(xScale, yScale, 1.0);
         }
-
-
-        /// <summary>
-        /// 获取块属性
-        /// </summary>
-        /// <param name="blockReference">块引用</param>
-        /// <returns>属性字典</returns>
-        public static Dictionary<string, string> GetBlockAttrs(BlockReference blockReference)
-        {
-            return UtilsBlock.UtilsGetAllPropertyDictList(blockReference.ObjectId);
-        }
-
-        /// <summary>
-        /// 获取块名称
-        /// </summary>
-        /// <param name="blockReference">块引用</param>
-        /// <returns>块名称</returns>
-        public static string GetBlockName(BlockReference blockReference)
-        {
-            return UtilsBlock.UtilsGetBlockName(blockReference.ObjectId);
-        }
-
-        /// <summary>
-        /// 获取块属性值
-        /// </summary>
-        /// <param name="blockReference">块引用</param>
-        /// <param name="attributeName">属性名称</param>
-        /// <returns>属性值</returns>
-        public static string GetBlockAttrValue(BlockReference blockReference, string attributeName)
-        {
-            var attrs = GetBlockAttrs(blockReference);
-            if (attrs.ContainsKey(attributeName))
-            {
-                return attrs[attributeName];
-            }
-            return string.Empty;
-        }
         
         /// <summary>
         /// 获取图框信息
