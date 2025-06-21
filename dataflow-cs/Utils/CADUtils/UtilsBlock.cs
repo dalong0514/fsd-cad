@@ -12,6 +12,66 @@ using System.Text.RegularExpressions;
 
 namespace dataflow_cs.Utils.CADUtils
 {
+    /// <summary>
+    /// 块中多行文本信息
+    /// </summary>
+    public class BlockMTextInfo
+    {
+        /// <summary>
+        /// 多行文本内容
+        /// </summary>
+        public string Content { get; set; }
+        
+        /// <summary>
+        /// X方向偏移量（相对于块参照位置）
+        /// </summary>
+        public double OffsetX { get; set; }
+        
+        /// <summary>
+        /// Y方向偏移量（相对于块参照位置）
+        /// </summary>
+        public double OffsetY { get; set; }
+        
+        /// <summary>
+        /// 多行文本实体的绝对位置
+        /// </summary>
+        public Point3d AbsolutePosition { get; set; }
+        
+        /// <summary>
+        /// 所属块参照的位置
+        /// </summary>
+        public Point3d BlockReferencePosition { get; set; }
+        
+        /// <summary>
+        /// 构造函数
+        /// </summary>
+        public BlockMTextInfo()
+        {
+            Content = string.Empty;
+            OffsetX = 0.0;
+            OffsetY = 0.0;
+            AbsolutePosition = Point3d.Origin;
+            BlockReferencePosition = Point3d.Origin;
+        }
+        
+        /// <summary>
+        /// 构造函数
+        /// </summary>
+        /// <param name="content">文本内容</param>
+        /// <param name="offsetX">X方向偏移量</param>
+        /// <param name="offsetY">Y方向偏移量</param>
+        /// <param name="absolutePosition">绝对位置</param>
+        /// <param name="blockRefPosition">块参照位置</param>
+        public BlockMTextInfo(string content, double offsetX, double offsetY, Point3d absolutePosition, Point3d blockRefPosition)
+        {
+            Content = content ?? string.Empty;
+            OffsetX = offsetX;
+            OffsetY = offsetY;
+            AbsolutePosition = absolutePosition;
+            BlockReferencePosition = blockRefPosition;
+        }
+    }
+
     public static class UtilsBlock
     {
         /// <summary>
@@ -817,6 +877,137 @@ namespace dataflow_cs.Utils.CADUtils
         public static string UtilsGetBlockMTextContent(ObjectId blockRefId)
         {
             return UtilsGetBlockMTextContentRecursive(blockRefId, new HashSet<ObjectId>(), 0);
+        }
+
+        /// <summary>
+        /// 获得块参照中的所有多行文本实体(MTEXT)的详细信息（支持递归获取嵌套块参照）
+        /// </summary>
+        /// <param name="blockRefId">块参照的ObjectId</param>
+        /// <returns>多行文本实体信息数组</returns>
+        public static List<BlockMTextInfo> UtilsGetBlockMTextInfoList(ObjectId blockRefId)
+        {
+            var results = new List<BlockMTextInfo>();
+            
+            try
+            {
+                using (Transaction tr = UtilsCADActive.Database.TransactionManager.StartTransaction())
+                {
+                    // 获取根块参照的位置
+                    BlockReference rootBlockRef = tr.GetObject(blockRefId, OpenMode.ForRead) as BlockReference;
+                    if (rootBlockRef != null)
+                    {
+                        Point3d rootPosition = rootBlockRef.Position;
+                        UtilsGetBlockMTextInfoRecursive(blockRefId, new HashSet<ObjectId>(), 0, Matrix3d.Identity, results, rootPosition);
+                    }
+                    tr.Commit();
+                }
+            }
+            catch (Exception ex)
+            {
+                UtilsCADActive.WriteMessage($"\n获取块多行文本信息时发生错误: {ex.Message}");
+            }
+            
+            return results;
+        }
+
+        /// <summary>
+        /// 递归获得块参照中的所有多行文本实体(MTEXT)的详细信息
+        /// </summary>
+        /// <param name="blockRefId">块参照的ObjectId</param>
+        /// <param name="visitedBlocks">已访问的块定义集合，用于防止循环引用</param>
+        /// <param name="depth">当前递归深度</param>
+        /// <param name="transformMatrix">累积的变换矩阵</param>
+        /// <param name="results">结果集合</param>
+        /// <param name="rootBlockPosition">根块参照的位置</param>
+        /// <param name="maxDepth">最大递归深度，默认为10</param>
+        private static void UtilsGetBlockMTextInfoRecursive(ObjectId blockRefId, HashSet<ObjectId> visitedBlocks, int depth, Matrix3d transformMatrix, List<BlockMTextInfo> results, Point3d rootBlockPosition, int maxDepth = 10)
+        {
+            try
+            {
+                // 防止递归过深
+                if (depth > maxDepth)
+                {
+                    UtilsCADActive.WriteMessage($"\n警告：递归深度超过限制({maxDepth})，停止继续递归。");
+                    return;
+                }
+
+                using (Transaction tr = UtilsCADActive.Database.TransactionManager.StartTransaction())
+                {
+                    // 获取块参照对象
+                    BlockReference blockRef = tr.GetObject(blockRefId, OpenMode.ForRead) as BlockReference;
+                    if (blockRef == null)
+                    {
+                        return;
+                    }
+                    
+                    // 获取块定义
+                    ObjectId blockDefId = blockRef.IsDynamicBlock ? blockRef.DynamicBlockTableRecord : blockRef.BlockTableRecord;
+                    
+                    // 防止循环引用
+                    if (visitedBlocks.Contains(blockDefId))
+                    {
+                        return;
+                    }
+                    
+                    visitedBlocks.Add(blockDefId);
+                    
+                    BlockTableRecord blockDef = tr.GetObject(blockDefId, OpenMode.ForRead) as BlockTableRecord;
+                    if (blockDef == null)
+                    {
+                        visitedBlocks.Remove(blockDefId);
+                        return;
+                    }
+                    
+                    // 计算当前块参照的变换矩阵
+                    Matrix3d currentTransform = blockRef.BlockTransform * transformMatrix;
+                    
+                    // 遍历块定义中的所有实体
+                    foreach (ObjectId entityId in blockDef)
+                    {
+                        Entity entity = tr.GetObject(entityId, OpenMode.ForRead) as Entity;
+                        
+                        // 检查是否是多行文本实体
+                        if (entity is MText mtext)
+                        {
+                            if (!string.IsNullOrEmpty(mtext.Contents))
+                            {
+                                // 获取多行文本的位置，并应用变换矩阵
+                                Point3d mtextPosition = mtext.Location.TransformBy(currentTransform);
+                                
+                                // 计算相对于根块参照的偏移量
+                                double offsetX = mtextPosition.X - rootBlockPosition.X;
+                                double offsetY = mtextPosition.Y - rootBlockPosition.Y;
+                                
+                                // 创建多行文本信息对象
+                                var mtextInfo = new BlockMTextInfo(
+                                    mtext.Contents,
+                                    offsetX,
+                                    offsetY,
+                                    mtextPosition,
+                                    rootBlockPosition
+                                );
+                                
+                                results.Add(mtextInfo);
+                            }
+                        }
+                        // 检查是否是嵌套的块参照
+                        else if (entity is BlockReference nestedBlockRef)
+                        {
+                            // 递归获取嵌套块参照中的多行文本信息
+                            UtilsGetBlockMTextInfoRecursive(nestedBlockRef.ObjectId, visitedBlocks, depth + 1, currentTransform, results, rootBlockPosition, maxDepth);
+                        }
+                    }
+                    
+                    // 从访问集合中移除当前块定义，允许在其他分支中重新访问
+                    visitedBlocks.Remove(blockDefId);
+                    
+                    tr.Commit();
+                }
+            }
+            catch (Exception ex)
+            {
+                UtilsCADActive.WriteMessage($"\n获取块中多行文本信息时发生错误: {ex.Message}");
+            }
         }
 
         /// <summary>
