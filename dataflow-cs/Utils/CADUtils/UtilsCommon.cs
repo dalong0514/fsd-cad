@@ -96,6 +96,49 @@ namespace dataflow_cs.Utils.CADUtils
         }
 
         /// <summary>
+        /// 获取图框信息并转换为JSON对象
+        /// </summary>
+        /// <param name="objectId">图框块的ObjectId</param>
+        /// <returns>包含图框信息的JSON对象</returns>
+        public static JObject UtilsGetDraFrameInfoJObjectByXdata(ObjectId objectId, string xdataName)
+        {
+            BlockReference br = objectId.GetObject(OpenMode.ForRead) as BlockReference;
+            BlockTableRecord btr = br.BlockTableRecord.GetObject(OpenMode.ForRead) as BlockTableRecord;
+            Dictionary<string, string> titleBlockInfoDic = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            BlockTableRecordEnumerator btre = btr.GetEnumerator();
+            while (btre.MoveNext())
+            {
+                ObjectId id = btre.Current;
+                try
+                {
+                    Entity ent = id.GetObject(OpenMode.ForRead) as Entity;
+                    if (ent == null)
+                        continue;
+
+                    if (ent is MText mText)
+                    {
+                        string xdata = UtilsCADActive.UtilsGetXData(ent.Id, xdataName);
+                        if (xdata != null)
+                            titleBlockInfoDic[xdata] = mText.Contents;
+                    }
+                    else if (ent is DBText dBText)
+                    {
+                        string xdata = UtilsCADActive.UtilsGetXData(ent.Id, xdataName);
+                        if (xdata != null)
+                            titleBlockInfoDic[xdata] = dBText.TextString;
+                    }
+                }
+                catch
+                {
+                    // 捕获可能的异常但不中断处理
+                }
+            }
+            // 将Dictionary转换为JObject后返回
+            JObject result = JObject.FromObject(titleBlockInfoDic);
+            return result;
+        }
+
+        /// <summary>
         /// 获取图签块信息并转换为JSON对象
         /// </summary>
         /// <param name="objectId">图签块的ObjectId</param>

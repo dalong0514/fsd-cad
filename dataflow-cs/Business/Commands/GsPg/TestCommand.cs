@@ -10,6 +10,7 @@ using Autodesk.AutoCAD.Geometry;
 using System.Collections.Generic;
 using System.Linq;
 using dataflow_cs.Utils.ConstUtils;
+using Newtonsoft.Json.Linq;
 
 namespace dataflow_cs.Business.Commands.GsPg
 {
@@ -41,10 +42,19 @@ namespace dataflow_cs.Business.Commands.GsPg
                 // List<ObjectId> objectIds = selSet.GetObjectIds().ToList();
                 // objectIds.ForEach(id => UtilsBlock.UtilsConvertBlockLinesToPolylines(id, tr, 0.5));
                 // editor.WriteMessage("\n转换完成");
-                string baseurl = ConstURL.BasicURL;
-                string frameName = ConstBlockName.FrameName;
-                editor.WriteMessage($"\nbaseurl: {baseurl}");
-                editor.WriteMessage($"\nframeName: {frameName}");
+
+                // string baseurl = ConstURL.BasicURL;
+                // string frameName = ConstBlockName.FrameName;
+                // editor.WriteMessage($"\nbaseurl: {baseurl}");
+                // editor.WriteMessage($"\nframeName: {frameName}");
+
+                // 拾取一个块获得其objectId
+                editor.WriteMessage("\n请选择一个块...");
+                PromptSelectionResult selResult = editor.GetSelection();
+
+                ObjectId objectId = selResult.Value.GetObjectIds().FirstOrDefault();
+                JObject jObject = UtilsCommon.UtilsGetDraFrameInfoJObjectByXdata(objectId, "AcDbBlockRepETag");
+                editor.WriteMessage($"\n块的扩展数据为: {jObject}");
 
                 tr.Commit();
 
