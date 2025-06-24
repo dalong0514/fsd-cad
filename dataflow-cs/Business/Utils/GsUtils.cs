@@ -205,7 +205,6 @@ namespace dataflow_cs.Business.Utils
         /// <summary>
         /// 通过选择集获取管道或设备的objectIds
         /// </summary>
-        /// <param name="tr">事务</param>
         /// <returns>管道或设备的objectIds</returns>
         public static List<ObjectId> GetPipeOrEquipmentObjectIdsBySelection()
         {
@@ -215,18 +214,33 @@ namespace dataflow_cs.Business.Utils
         /// <summary>
         /// 获取所有管道或设备的objectIds
         /// </summary>
-        /// <param name="tr">事务</param>
         /// <returns>管道或设备的objectIds</returns>
         public static List<ObjectId> GetAllPipeOrEquipmentObjectIds()
         {
             return UtilsBlock.UtilsGetAllObjectIdsByBlockNameList(ConstBlockName.GsLcEquipmentPipeClassList);
         }
 
+        /// <summary>
+        /// 通过选择集获取管道、设备、仪表、阀门的objectIds
+        /// </summary>
+        /// <returns>objectIds</returns>
+        public static List<ObjectId> GetEquipmentPipeInstrumentValveObjectIdsBySelection()
+        {
+            return UtilsBlock.UtilsGetObjectIdsBySelectByBlockName(ConstBlockName.GsLcEquipmentPipeInstrumentValveClassList);
+        }
+
+        /// <summary>
+        /// 获取所有管道、设备、仪表、阀门的objectIds
+        /// </summary>
+        /// <returns>objectIds</returns>
+        public static List<ObjectId> GetAllEquipmentPipeInstrumentValveObjectIds()
+        {
+            return UtilsBlock.UtilsGetAllObjectIdsByBlockNameList(ConstBlockName.GsLcEquipmentPipeInstrumentValveClassList);
+        }
 
         /// <summary>
         /// 通过选择集获取管道的objectIds
         /// </summary>
-        /// <param name="tr">事务</param>
         /// <returns>管道或设备的objectIds</returns>
         public static List<ObjectId> GetPipeObjectIdsBySelection()
         {
@@ -236,7 +250,6 @@ namespace dataflow_cs.Business.Utils
         /// <summary>
         /// 获取所有管道的objectIds
         /// </summary>
-        /// <param name="tr">事务</param>
         /// <returns>管道或设备的objectIds</returns>
         public static List<ObjectId> GetAllPipeObjectIds()
         {
@@ -246,7 +259,6 @@ namespace dataflow_cs.Business.Utils
         /// <summary>
         /// 通过选择集获取外管的objectIds
         /// </summary>
-        /// <param name="tr">事务</param>
         /// <returns>外管的objectIds</returns>
         public static List<ObjectId> GetOuterPipeObjectIdsBySelection()
         {
@@ -254,9 +266,8 @@ namespace dataflow_cs.Business.Utils
         }
 
         /// <summary>
-        /// 获取所有管道的objectIds
+        /// 获取所有外管的objectIds
         /// </summary>
-        /// <param name="tr">事务</param>
         /// <returns>管道或设备的objectIds</returns>
         public static List<ObjectId> GetAllOuterPipeObjectIds()
         {
