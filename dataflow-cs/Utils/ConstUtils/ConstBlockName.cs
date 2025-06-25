@@ -265,6 +265,47 @@ namespace dataflow_cs.Utils.ConstUtils
         /// </summary>
         public const string GsLcValveControlSelfOperate = "GsLcValveControlSelfOperate";
 
+        ///<summary>
+        ///阀门
+        ///</summary>summary>
+        public static List<string> GsLcValveClassList = new List<string>
+        {
+            GsLcValveBall, // 球阀
+            GsLcValveBallTee, // 三通球阀
+            GsLcValveGlobe, // 截止阀
+            GsLcValvePressureReduce, // 减压阀
+            GsLcValveCheck, // 止回阀
+            GsLcValveCheckSwing, // 旋启式止回阀
+            GsLcValveCock, // 旋塞阀
+            GsLcValvePlunger, // 柱塞阀
+            GsLcValveNeedle, // 针型阀
+            GsLcValveGate, // 闸阀
+            GsLcValveFlapper, // 插板阀
+            GsLcValveDiaphragm, // 隔膜阀
+            GsLcValveButterfly, // 蝶阀
+            GsLcValveSafety, // 安全阀
+            GsLcValveBlast, // 爆破片
+            GsLcValveTrap, // 疏水阀
+            GsLcValveBreath, // 呼吸阀
+            GsLcValveBreathFlameArrest, // 带阻火器呼吸阀
+            GsLcValveFlameArrest, // 阻火器
+            GsLcValveMetalHose, // 金属软件
+            GsLcValveFlexibleHose, // 挠性软管
+            GsLcValveGlobeRipple, // 波纹管截止阀
+            GsLcValveFilterY, // Y型过滤器
+            GsLcValveFilterT, // T型过滤器
+            GsLcValveFilterCone, // 锥型过滤器
+            GsLcValveFilterBasket, // 罐式（篮式）型过滤器
+            GsLcValveFlangeCover, // 法兰盖
+            GsLcValveRestrictOrificeSingle, // 单板限流孔板
+            GsLcValveGlass, // 视镜
+            GsLcValveBlindBoard8Off, // 8字盲板（正常关闭）
+            GsLcValveBlindBoard8On, // 8字盲板（正常开启）
+            GsLcValveBlindBoardOff, // 圆形盲板（正常关闭）
+            GsLcValveBlindBoardOn, // 圆形盲板（正常开启）
+            GsLcValveReducer, // 同心异径管
+        };
+
         /// <summary>
         /// Item1 块名,Item2 块中文名
         /// </summary>
@@ -354,6 +395,10 @@ namespace dataflow_cs.Utils.ConstUtils
         public const string Centrifuge = "Centrifuge";
         public const string Vacuum = "Vacuum";
         public const string CustomEquip = "CustomEquip";
+
+        ///<summary>
+        ///设备
+        ///</summary>summary>
         public static List<string> GsLcEquipmentClassList = new List<string>
         {
             Reactor,
@@ -418,6 +463,12 @@ namespace dataflow_cs.Utils.ConstUtils
         ///设备、管道和仪表的合集
         ///</summary>summary>
         public static List<string> GsLcEquipmentPipeInstrumentClassList = new List<string>(GsLcEquipmentPipeClassList.Concat(GsLcInstrumentClassList));
+
+        ///<summary>
+        ///设备、管道、仪表、阀门的合集
+        ///</summary>summary>
+        public static List<string> GsLcEquipmentPipeInstrumentValveClassList = new List<string>(GsLcEquipmentPipeInstrumentClassList.Concat(GsLcValveClassList));
+
 
     }
 }

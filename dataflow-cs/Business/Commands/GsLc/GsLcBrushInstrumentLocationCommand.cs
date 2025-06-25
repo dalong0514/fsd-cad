@@ -45,8 +45,10 @@ namespace dataflow_cs.Business.Commands.GsLc
                     UtilsGeometry.UtilsImportLayerFromExternalDwg(ConstFileName.GsLcBlocksPath, ValveFreezeLayer);
 
                     // 提示用户选择对象
-                    editor.WriteMessage("\n选择一个设备或管道块刷仪表阀门所在位置（选择后空格）：");
-                    List<ObjectId> pipeAndEquipObjectIds = GsUtils.GetPipeOrEquipmentObjectIdsBySelection();
+                    editor.WriteMessage("\n选择仪表阀门以及其所在的设备或管道块（选择后空格）：");
+                    List<ObjectId> pipeEquipInstrumentValveObjectIds = GsUtils.GetEquipmentPipeInstrumentValveObjectIdsBySelection();
+
+                    List<ObjectId> pipeAndEquipObjectIds = pipeEquipInstrumentValveObjectIds.Where(x => GsUtils.IsPipeOrEquipment(tr, x)).ToList();
                     if (pipeAndEquipObjectIds.Count != 1)
                     {
                         UtilsCADActive.ShowPalletMessage("必须且只能选中一个设备或管道块");
@@ -56,8 +58,7 @@ namespace dataflow_cs.Business.Commands.GsLc
 
                     ObjectId pipeOrEquipId = pipeAndEquipObjectIds[0];
 
-                    editor.WriteMessage("\n选择要刷位置的仪表阀门块：");
-                    List<ObjectId> instrumentAndValveObjectIds = GsUtils.GetInstrumentOrValveObjectIdsBySelection(tr);
+                    List<ObjectId> instrumentAndValveObjectIds = pipeEquipInstrumentValveObjectIds.Where(x => GsUtils.IsInstrumentOrValve(tr, x)).ToList();
                     
                     // 获取位置标识信息（管道编号或设备标签）
                     string locationInfo = GetLocationInfo(pipeOrEquipId);
