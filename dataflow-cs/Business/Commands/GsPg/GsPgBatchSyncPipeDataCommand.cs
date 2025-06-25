@@ -10,7 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using dataflow_cs.Utils.ConstUtils;
-
+using dataflow_cs.config;
 
 namespace dataflow_cs.Business.Commands.GsPg
 {
@@ -1137,7 +1137,7 @@ namespace dataflow_cs.Business.Commands.GsPg
             string projectNum = string.Empty;
             allGeYuanDrawObjectIds.ForEach(x =>
             {
-                string result = UtilsCommon.UtilsGetNewTitleBlockInfoJObject(x).UtilsGetStrValue("projectnum");
+                string result = DrawFrameTitanConfig.GetDrawFrameProjectInfo(x).UtilsGetStrValue("projectnum");
                 if (result != string.Empty)
                 {
                     projectNum = result;
