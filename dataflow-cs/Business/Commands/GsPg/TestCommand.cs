@@ -12,6 +12,7 @@ using System.Linq;
 using dataflow_cs.Utils.ConstUtils;
 using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
+using dataflow_cs.config;
 
 namespace dataflow_cs.Business.Commands.GsPg
 {
@@ -57,10 +58,13 @@ namespace dataflow_cs.Business.Commands.GsPg
                 // JObject jObject = UtilsCommon.UtilsGetDraFrameInfoJObjectByXdata(objectId, "AcDbBlockRepETag");
                 // editor.WriteMessage($"\n块的扩展数据为: {jObject}");
 
-                List<BlockMTextInfo> mTextInfoList = UtilsBlock.UtilsGetBlockMTextInfoList(objectId);
-                // 将mTextInfoList转换为json字符串
-                string mTextInfoListJson = JsonConvert.SerializeObject(mTextInfoList);
-                editor.WriteMessage($"\n块的文本信息为: {mTextInfoListJson}");
+                // List<BlockMTextInfo> mTextInfoList = UtilsBlock.UtilsGetBlockMTextInfoList(objectId);
+                // // 将mTextInfoList转换为json字符串
+                // string mTextInfoListJson = JsonConvert.SerializeObject(mTextInfoList);
+                // editor.WriteMessage($"\n块的文本信息为: {mTextInfoListJson}");
+
+                JObject jObject = DrawFrameZJEDConfig.GetDrawFrameProjectInfo(objectId);
+                editor.WriteMessage($"\n块的图签信息为: {jObject}");
 
 
                 tr.Commit();
