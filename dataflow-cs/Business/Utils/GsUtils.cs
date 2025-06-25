@@ -106,7 +106,24 @@ namespace dataflow_cs.Business.Utils
             
             return false;
         }
-
+        /// <summary>
+        /// 重载函数无需传入tr
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public static bool IsPipe(ObjectId id)
+        {
+            string blockName = UtilsBlock.UtilsGetBlockName(id);
+            
+            // 判断是否是管道
+            if (ConstBlockName.GsLcPipeClassList.Contains(blockName))
+            {
+                return true;
+            }
+            
+            return false;
+        }
+        
         /// <summary>
         /// 判断对象是否为设备
         /// </summary>
@@ -117,6 +134,24 @@ namespace dataflow_cs.Business.Utils
         {
             BlockReference blockRef = tr.GetObject(id, OpenMode.ForRead) as BlockReference;
             if (blockRef == null) return false;
+
+            string blockName = UtilsBlock.UtilsGetBlockName(id);
+            
+            // 判断是否是设备   
+            if (ConstBlockName.GsLcEquipmentClassList.Contains(blockName))
+            {
+                return true;
+            }
+            
+            return false;
+        }
+        /// <summary>
+        /// 重载函数无需传入tr
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public static bool IsEquipment(ObjectId id)
+        {
 
             string blockName = UtilsBlock.UtilsGetBlockName(id);
             
