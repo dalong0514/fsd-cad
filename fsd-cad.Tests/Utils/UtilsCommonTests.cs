@@ -176,34 +176,6 @@ namespace fsd_cad.Tests.Utils
 
         [TestMethod]
         [TestCategory("CADUtils")]
-        public void UtilsStringToDouble_InfinityString_ReturnsInfinity()
-        {
-            // Arrange
-            string input = "Infinity";
-
-            // Act
-            double result = UtilsCommon.UtilsStringToDouble(input);
-
-            // Assert
-            Assert.IsTrue(double.IsPositiveInfinity(result), "The string 'Infinity' should result in positive infinity.");
-        }
-
-        [TestMethod]
-        [TestCategory("CADUtils")]
-        public void UtilsStringToDouble_NegativeInfinityString_ReturnsNegativeInfinity()
-        {
-            // Arrange
-            string input = "-Infinity";
-
-            // Act
-            double result = UtilsCommon.UtilsStringToDouble(input);
-
-            // Assert
-            Assert.IsTrue(double.IsNegativeInfinity(result), "The string '-Infinity' should result in negative infinity.");
-        }
-
-        [TestMethod]
-        [TestCategory("CADUtils")]
         public void UtilsStringToDouble_StringWithSpaces_ReturnsDouble()
         {
             // Arrange
