@@ -14,6 +14,29 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Reference Include="accoremgd">
+      <HintPath>..\CADDLL\CAD2013\accoremgd.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="AcCui">
+      <HintPath>..\CADDLL\CAD2013\AcCui.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Acdbmgd">
+      <HintPath>..\CADDLL\CAD2013\acdbmgd.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Acmgd">
+      <HintPath>..\CADDLL\CAD2013\acmgd.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="dataflow-cs">
+      <HintPath>..\TargetDLL\dataflow-cs.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
   </ItemGroup>
 

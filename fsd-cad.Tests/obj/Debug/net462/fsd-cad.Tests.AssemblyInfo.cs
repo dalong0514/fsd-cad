@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("fsd-cad.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8d8b9817fb0ae60ae49a41ffdb9af3e033f586ab")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c9df7bd3bba89436c140350b05e49c997624ffeb")]
 [assembly: System.Reflection.AssemblyProductAttribute("fsd-cad.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("fsd-cad.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
