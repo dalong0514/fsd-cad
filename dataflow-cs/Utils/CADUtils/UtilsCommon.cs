@@ -63,6 +63,7 @@ namespace dataflow_cs.Utils.CADUtils
             JArray jsonArray = JArray.Parse(jsonContent);
             return jsonArray.ToObject<List<T>>();
         }
+        
         /// <summary>
         /// 将字符串转换为双精度浮点数
         /// </summary>
