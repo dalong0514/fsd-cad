@@ -23,4 +23,7 @@ CommonUtils/obj/Debug/*
 /dataflow-cs/obj/*
 /dataflow-cs/bin/*
 
+/fsd-cad.Tests/obj/*
+/fsd-cad.Tests/bin/*
+
 /dataflow-cs/icons/*
