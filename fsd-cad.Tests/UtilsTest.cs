@@ -40,7 +40,7 @@ namespace fsd_cad.Tests
 
         [TestMethod]
         [TestCategory("CADUtils")]
-        public void UtilsIsTwoNumEqual_NumbersDifferenceEqualsTolerance_ReturnsFalse()
+        public void UtilsIsTwoNumEqual_NumbersDifferenceEqualsTolerance_ReturnsTrue()
         {
             // Arrange
             double num1 = 1.0;
@@ -51,7 +51,7 @@ namespace fsd_cad.Tests
             bool result = UtilsCommon.UtilsIsTwoNumEqual(num1, num2, tolerance);
 
             // Assert
-            Assert.IsFalse(result, "The numbers should not be considered equal when their difference is exactly the tolerance.");
+            Assert.IsTrue(result, "The numbers should be considered equal when their difference is exactly the tolerance.");
         }
 
         [TestMethod]

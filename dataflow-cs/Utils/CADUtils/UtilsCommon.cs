@@ -92,7 +92,7 @@ namespace dataflow_cs.Utils.CADUtils
         /// <returns>如果两数之差小于容差值则返回true</returns>
         public static bool UtilsIsTwoNumEqual(double num1, double num2, double tolerance)
         {
-            return Math.Abs(num1 - num2) < tolerance;
+            return Math.Abs(num1 - num2) <= tolerance;
         }
 
         /// <summary>
