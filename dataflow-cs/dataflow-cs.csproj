@@ -97,7 +97,7 @@
     <Compile Include="Business\Commands\GsLc\GsLcSysDataFromClientCommand.cs" />
     <Compile Include="Business\Commands\GsPg\GsPgBatchSyncPipeDataCommand.cs" />
     <Compile Include="Business\Commands\GsPg\TestCommand.cs" />
-    <Compile Include="CommandManager.cs" />
+    <None Include="CommandManager.cs.backup" />
     <Compile Include="Core\Extensions\MetroWindowExtensions.cs" />
     <Compile Include="Core\Interfaces\ICommandHandler.cs" />
     <Compile Include="Core\Interfaces\IConfigurationService.cs" />
@@ -108,6 +108,8 @@
     <Compile Include="Core\Services\CommandHandlerBase.cs" />
     <Compile Include="Core\Services\ConfigurationService.cs" />
     <Compile Include="Core\Services\LoggingService.cs" />
+    <Compile Include="Core\Services\CategoryCommandManager.cs" />
+    <Compile Include="CommandManager.cs" />
     <Compile Include="Utils\CADUtils\UtilsListTools.cs" />
     <Compile Include="Utils\Configuration\FileMenuConfigRepository.cs" />
     <Compile Include="Presentation\Views\Controls\CustomTreeView.cs">

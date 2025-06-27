@@ -414,6 +414,8 @@ namespace dataflow_cs.Utils.ConstUtils
 
         public const string PipeArrowLeft = "PipeArrowLeft";
         public const string PipeArrowRight = "PipeArrowRight";
+        public const string PipeArrowUp = "PipeArrowUp";
+        public const string PipeArrowDown = "PipeArrowDown";
         ///<summary>
         ///管道
         ///</summary>summary>
@@ -421,8 +423,15 @@ namespace dataflow_cs.Utils.ConstUtils
         {
             PipeArrowLeft,
             PipeArrowRight,
+            PipeArrowUp,
+            PipeArrowDown,
         };
 
+
+
+        public const string JoinDrawArrowFrom = "JoinDrawArrowFrom";
+        public const string JoinDrawArrowTo = "JoinDrawArrowTo";
+        public const string GsLcPipeElementJoinDraw = "GsLcPipeElementJoinDraw";
 
         ///<summary>
         ///外管

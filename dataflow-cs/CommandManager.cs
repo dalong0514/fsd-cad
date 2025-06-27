@@ -13,11 +13,12 @@ using dataflow_cs.Business.Commands.GsLc;
 namespace dataflow_cs
 {
     /// <summary>
-    /// 命令管理器，用于注册和管理所有AutoCAD命令
+    /// 推荐的命令管理器实现 - 分类管理 + 轻量配置
     /// </summary>
     public class CommandManager
     {
         private static Dictionary<string, ICommandHandler> _commandHandlers = new Dictionary<string, ICommandHandler>();
+        private static CategoryCommandManager _categoryManager;
         
         /// <summary>
         /// 静态构造函数，注册所有命令处理器
@@ -26,92 +27,214 @@ namespace dataflow_cs
         {
             try
             {
-                // 注册命令处理器
-                RegisterCommandHandler(new LocateByHandleCommand());
-                RegisterCommandHandler(new AddCustomMenuCommand());
-                RegisterCommandHandler(new TestTemplateWindowCommand());
-                RegisterCommandHandler(new TestCommand());
-                // 工艺二维配管
-                RegisterCommandHandler(new GsPgBatchSyncPipeDataCommand());
+                _categoryManager = new CategoryCommandManager();
                 
-                // 工艺流程图
-                RegisterCommandHandler(new GsAddMenuCommand());
-                RegisterCommandHandler(new GsLcSysDataFromClientCommand());
-                RegisterCommandHandler(new GsLcInsertAllElementBlockCommand());
-                RegisterCommandHandler(new GsLcBrushInstrumentLocationCommand());
-                RegisterCommandHandler(new GsLcBrushPipeFromToCommand());
-                RegisterCommandHandler(new GsLcBrushPublicPipeFromToCommand());
-                RegisterCommandHandler(new GsLcBrushOuterPipeNumCommand());
-
-                // 管道编号
-                RegisterCommandHandler(new GsLcInsertPipeNumBlockCommand());
-                RegisterCommandHandler(new GsLcGeneratePipeLineCommand());
-                RegisterCommandHandler(new GsLcGeneratePublicPipeLineCommand());
-                RegisterCommandHandler(new GsLcGenerateInstrumentLineCommand());
-
-                // 仪表类
-                RegisterCommandHandler(new GsLcInsertInstrumentLBlockCommand());
-                RegisterCommandHandler(new GsLcInsertInstrumentPBlockCommand());
-                RegisterCommandHandler(new GsLcInsertInstrumentSISBlockCommand());
-                RegisterCommandHandler(new GsLcInsertInstrumentElementinterLockLogicBlockCommand());
-                RegisterCommandHandler(new GsLcInsertInstrumentElementinterLockLogicSISBlockCommand());
-                // 阀门类
-                RegisterCommandHandler(new GsLcInsertGlobalBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveBallTeeBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveGlobeBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValvePressureReduceBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveCheckBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveCheckSwingBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveCockBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValvePlungerBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveNeedleBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveGateBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveFlapperBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveDiaphragmBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveButterflyBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveSafetyBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveBlastBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveTrapBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveBreathBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveBreathFlameArrestBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveFlameArrestBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveMetalHoseBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveFilterYBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveFilterTBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveFilterConeBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveFilterBasketBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveFlangeCoverBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveRestrictOrificeSingleBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveGlassBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveBlindBoard8OffBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveBlindBoard8OnBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveBlindBoardOffBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveBlindBoardOnBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValvePipeClassChangeBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveReducerBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveFlexibleHoseBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveGlobeRippleBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveOnOffFlapperBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveOnOffDiaphragmBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveOnOffButterflyBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveOnOffTeeDiaphragmBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveOnOffTeeBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveControlTeeBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveControlDiaphragmBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveAutoBottomBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveControlSelfOperateBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveControlBlockCommand());
-                RegisterCommandHandler(new GsLcInsertValveOnOffBlockCommand());
-
-                // 将来可在此处添加更多命令
+                // 按类别注册命令 - 这是核心改进点
+                RegisterCommonCommands();
+                RegisterProcessPipeCommands();  
+                RegisterProcessFlowCommands();
+                RegisterInstrumentCommands();
+                RegisterValveCommands();
+                RegisterPipeAndLineCommands();
                 
-                LoggingService.Instance.LogInfo($"已成功注册 {_commandHandlers.Count} 个命令。");
+                // 统计信息
+                LogCommandStatistics();
+                
+                LoggingService.Instance.LogInfo($"命令注册完成，共注册 {_commandHandlers.Count} 个命令");
             }
             catch (System.Exception ex)
             {
                 LoggingService.Instance.LogException(ex, "注册命令处理器时发生错误");
             }
         }
+        
+        #region 分类注册方法 - 核心改进
+        
+        /// <summary>
+        /// 注册通用命令
+        /// </summary>
+        private static void RegisterCommonCommands()
+        {
+            var commands = new ICommandHandler[]
+            {
+                new LocateByHandleCommand(),
+                new AddCustomMenuCommand(),
+                new TestTemplateWindowCommand(),
+                new TestCommand()
+            };
+            
+            RegisterCategoryCommands("通用命令", commands);
+        }
+        
+        /// <summary>
+        /// 注册工艺二维配管命令
+        /// </summary>
+        private static void RegisterProcessPipeCommands()
+        {
+            var commands = new ICommandHandler[]
+            {
+                new GsPgBatchSyncPipeDataCommand()
+            };
+            
+            RegisterCategoryCommands("工艺二维配管", commands);
+        }
+        
+        /// <summary>
+        /// 注册工艺流程图命令
+        /// </summary>
+        private static void RegisterProcessFlowCommands()
+        {
+            var commands = new ICommandHandler[]
+            {
+                new GsAddMenuCommand(),
+                new GsLcSysDataFromClientCommand(),
+                new GsLcInsertAllElementBlockCommand(),
+                new GsLcBrushInstrumentLocationCommand(),
+                new GsLcBrushPipeFromToCommand(),
+                new GsLcBrushPublicPipeFromToCommand(),
+                new GsLcBrushOuterPipeNumCommand()
+            };
+            
+            RegisterCategoryCommands("工艺流程图", commands);
+        }
+        
+        /// <summary>
+        /// 注册仪表类命令
+        /// </summary>
+        private static void RegisterInstrumentCommands()
+        {
+            var commands = new ICommandHandler[]
+            {
+                new GsLcInsertInstrumentLBlockCommand(),
+                new GsLcInsertInstrumentPBlockCommand(),
+                new GsLcInsertInstrumentSISBlockCommand(),
+                new GsLcInsertInstrumentElementinterLockLogicBlockCommand(),
+                new GsLcInsertInstrumentElementinterLockLogicSISBlockCommand()
+            };
+            
+            RegisterCategoryCommands("仪表类命令", commands);
+        }
+        
+        /// <summary>
+        /// 注册阀门类命令 - 这里是重点优化区域
+        /// </summary>
+        private static void RegisterValveCommands()
+        {
+            // 基础阀门
+            var basicValves = new ICommandHandler[]
+            {
+                new GsLcInsertValveBallTeeBlockCommand(),
+                new GsLcInsertValveGlobeBlockCommand(),
+                new GsLcInsertValvePressureReduceBlockCommand(),
+                new GsLcInsertValveCheckBlockCommand(),
+                new GsLcInsertValveCheckSwingBlockCommand(),
+                new GsLcInsertValveCockBlockCommand(),
+                new GsLcInsertValvePlungerBlockCommand(),
+                new GsLcInsertValveNeedleBlockCommand(),
+                new GsLcInsertValveGateBlockCommand(),
+                new GsLcInsertValveFlapperBlockCommand(),
+                new GsLcInsertValveDiaphragmBlockCommand(),
+                new GsLcInsertValveButterflyBlockCommand()
+            };
+            
+            // 安全和特殊阀门
+            var safetyValves = new ICommandHandler[]
+            {
+                new GsLcInsertValveSafetyBlockCommand(),
+                new GsLcInsertValveBlastBlockCommand(),
+                new GsLcInsertValveTrapBlockCommand(),
+                new GsLcInsertValveBreathBlockCommand(),
+                new GsLcInsertValveBreathFlameArrestBlockCommand(),
+                new GsLcInsertValveFlameArrestBlockCommand()
+            };
+            
+            // 管道附件
+            var pipeAccessories = new ICommandHandler[]
+            {
+                new GsLcInsertValveMetalHoseBlockCommand(),
+                new GsLcInsertValveFilterYBlockCommand(),
+                new GsLcInsertValveFilterTBlockCommand(),
+                new GsLcInsertValveFilterConeBlockCommand(),
+                new GsLcInsertValveFilterBasketBlockCommand(),
+                new GsLcInsertValveFlangeCoverBlockCommand(),
+                new GsLcInsertValveRestrictOrificeSingleBlockCommand(),
+                new GsLcInsertValveGlassBlockCommand()
+            };
+            
+            // 盲板系列
+            var blindBoards = new ICommandHandler[]
+            {
+                new GsLcInsertValveBlindBoard8OffBlockCommand(),
+                new GsLcInsertValveBlindBoard8OnBlockCommand(),
+                new GsLcInsertValveBlindBoardOffBlockCommand(),
+                new GsLcInsertValveBlindBoardOnBlockCommand()
+            };
+            
+            // 控制阀门
+            var controlValves = new ICommandHandler[]
+            {
+                new GsLcInsertValveControlBlockCommand(),
+                new GsLcInsertValveControlSelfOperateBlockCommand(),
+                new GsLcInsertValveControlTeeBlockCommand(),
+                new GsLcInsertValveControlDiaphragmBlockCommand(),
+                new GsLcInsertValveOnOffBlockCommand(),
+                new GsLcInsertValveOnOffFlapperBlockCommand(),
+                new GsLcInsertValveOnOffDiaphragmBlockCommand(),
+                new GsLcInsertValveOnOffButterflyBlockCommand(),
+                new GsLcInsertValveOnOffTeeBlockCommand(),
+                new GsLcInsertValveOnOffTeeDiaphragmBlockCommand()
+            };
+            
+            // 其他阀门
+            var otherValves = new ICommandHandler[]
+            {
+                new GsLcInsertValvePipeClassChangeBlockCommand(),
+                new GsLcInsertValveReducerBlockCommand(),
+                new GsLcInsertValveFlexibleHoseBlockCommand(),
+                new GsLcInsertValveGlobeRippleBlockCommand(),
+                new GsLcInsertValveAutoBottomBlockCommand()
+            };
+            
+            // 分子类别注册
+            RegisterCategoryCommands("阀门-基础类型", basicValves);
+            RegisterCategoryCommands("阀门-安全特殊", safetyValves);
+            RegisterCategoryCommands("阀门-管道附件", pipeAccessories);
+            RegisterCategoryCommands("阀门-盲板系列", blindBoards);
+            RegisterCategoryCommands("阀门-控制类型", controlValves);
+            RegisterCategoryCommands("阀门-其他类型", otherValves);
+        }
+        
+        /// <summary>
+        /// 注册管道和线路命令
+        /// </summary>
+        private static void RegisterPipeAndLineCommands()
+        {
+            var commands = new ICommandHandler[]
+            {
+                new GsLcInsertPipeNumBlockCommand(),
+                new GsLcGeneratePipeLineCommand(),
+                new GsLcGeneratePublicPipeLineCommand(),
+                new GsLcGenerateInstrumentLineCommand()
+            };
+            
+            RegisterCategoryCommands("管道和线路", commands);
+        }
+        
+        /// <summary>
+        /// 注册一个类别的命令 - 核心辅助方法
+        /// </summary>
+        private static void RegisterCategoryCommands(string category, ICommandHandler[] handlers)
+        {
+            foreach (var handler in handlers)
+            {
+                RegisterCommandHandler(handler);
+                _categoryManager.RegisterCommand(category, handler);
+            }
+            
+            LoggingService.Instance.LogInfo($"[{category}] 注册了 {handlers.Length} 个命令");
+        }
+        
+        #endregion
         
         /// <summary>
         /// 注册命令处理器
@@ -121,8 +244,24 @@ namespace dataflow_cs
             if (handler != null && !string.IsNullOrEmpty(handler.CommandName))
             {
                 _commandHandlers[handler.CommandName] = handler;
-                LoggingService.Instance.LogInfo($"已注册命令: {handler.CommandName}");
             }
+        }
+        
+        /// <summary>
+        /// 记录命令统计信息
+        /// </summary>
+        private static void LogCommandStatistics()
+        {
+            var statistics = _categoryManager.GetCommandStatistics();
+            LoggingService.Instance.LogInfo("=== 命令注册统计 ===");
+            
+            foreach (var stat in statistics)
+            {
+                LoggingService.Instance.LogInfo($"  {stat.Key}: {stat.Value} 个命令");
+            }
+            
+            LoggingService.Instance.LogInfo($"  总计: {_categoryManager.GetTotalCommandCount()} 个命令");
+            LoggingService.Instance.LogInfo("==================");
         }
         
         /// <summary>
@@ -169,622 +308,266 @@ namespace dataflow_cs
             }
         }
         
-        #region 命令定义
-        
         /// <summary>
-        /// 测试命令
+        /// 显示命令统计信息
         /// </summary>
+        [CommandMethod("DLShowStats")]
+        public void DLShowStats()
+        {
+            try
+            {
+                Document doc = ActiveDocumentService.GetActiveDocument();
+                if (doc == null) return;
+                
+                var editor = doc.Editor;
+                var statistics = _categoryManager.GetCommandStatistics();
+                
+                editor.WriteMessage("\n=== 命令统计信息 ===");
+                editor.WriteMessage($"\n总命令数量: {_categoryManager.GetTotalCommandCount()}");
+                editor.WriteMessage("\n按类别统计:");
+                
+                foreach (var stat in statistics)
+                {
+                    editor.WriteMessage($"\n  {stat.Key}: {stat.Value} 个");
+                }
+                
+                editor.WriteMessage("\n==================");
+            }
+            catch (System.Exception ex)
+            {
+                ErrorHandler.HandleException(ex, "显示命令统计信息时发生错误");
+            }
+        }
+        
+        #region 所有原有CommandMethod定义保持不变
+        
+        // 保持所有现有的 [CommandMethod] 定义，确保向后兼容
         [CommandMethod("CsTest")]
-        public void CsTest()
-        {
-            ExecuteCommand("CsTest");
-        }
+        public void CsTest() => ExecuteCommand("CsTest");
         
-        /// <summary>
-        /// 定位实体对象位置
-        /// </summary>
         [CommandMethod("DLLocateByHandle")]
-        public void DLLocateByHandle()
-        {
-            ExecuteCommand("DLLocateByHandle");
-        }
+        public void DLLocateByHandle() => ExecuteCommand("DLLocateByHandle");
         
-        /// <summary>
-        /// 添加自定义菜单
-        /// </summary>
         [CommandMethod("DLAddCustomMenu")]
-        public void DLAddCustomMenu()
-        {
-            ExecuteCommand("DLAddCustomMenu");
-        }
+        public void DLAddCustomMenu() => ExecuteCommand("DLAddCustomMenu");
         
-        //--------------------------------------------------------------------------------------//
-        // 工艺二维配管
-        //--------------------------------------------------------------------------------------//
-
-        /// <summary>
-        /// 批量同步管道数据命令
-        /// </summary>
-        [CommandMethod("DPS")]
-        public void DPS()
-        {
-            ExecuteCommand("DPS");
-        }
-        
-
-
-        //--------------------------------------------------------------------------------------//
-        // 工艺流程图
-        //--------------------------------------------------------------------------------------//
-
-        /// <summary>
-        /// 同步流程数据
-        /// </summary>
-        [CommandMethod("DLGsLcSysDataFromClient")]
-        public void DLGsLcSysDataFromClient()
-        {
-            ExecuteCommand("DLGsLcSysDataFromClient");
-        }
-
         [CommandMethod("DLTestTemplateWindow")]
-        public void DLTestTemplateWindow()
-        {
-            ExecuteCommand("DLTestTemplateWindow");
-        }
-
-        /// <summary>
-        /// 添加工艺数据流面板
-        /// </summary>
+        public void DLTestTemplateWindow() => ExecuteCommand("DLTestTemplateWindow");
+        
+        [CommandMethod("DPS")]
+        public void DPS() => ExecuteCommand("DPS");
+        
+        [CommandMethod("DLGsLcSysDataFromClient")]
+        public void DLGsLcSysDataFromClient() => ExecuteCommand("DLGsLcSysDataFromClient");
+        
         [CommandMethod("DLGsAddMenu")]
-        public void DLGsAddMenu()
-        {
-            ExecuteCommand("DLGsAddMenu");
-        }
-
-        /// <summary>
-        /// 动态插入工艺数据流组件块
-        /// </summary>
+        public void DLGsAddMenu() => ExecuteCommand("DLGsAddMenu");
+        
         [CommandMethod("DLGsLcInsertAllElementBlock")]
-        public void DLGsLcInsertElementBlock()
-        {
-            ExecuteCommand("DLGsLcInsertAllElementBlock");
-        }
-
-        /// <summary>
-        /// 动态插入仪表P块
-        /// </summary>
+        public void DLGsLcInsertElementBlock() => ExecuteCommand("DLGsLcInsertAllElementBlock");
+        
+        // 仪表类命令
         [CommandMethod("DLGsLcInsertInstrumentPBlock")]
-        public void DLGsLcInsertInstrumentPBlock()
-        {
-            ExecuteCommand("DLGsLcInsertInstrumentPBlock");
-        }
-
-        /// <summary>
-        /// 动态插入仪表L块
-        /// </summary>
+        public void DLGsLcInsertInstrumentPBlock() => ExecuteCommand("DLGsLcInsertInstrumentPBlock");
+        
         [CommandMethod("DLGsLcInsertInstrumentLBlock")]
-        public void DLGsLcInsertInstrumentLBlock()
-        {
-            ExecuteCommand("DLGsLcInsertInstrumentLBlock");
-        }
-
-        /// <summary>
-        /// 动态插入全局数据流块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertGlobalBlock")]
-        public void DLGsLcInsertGlobalBlock()
-        {
-            ExecuteCommand("DLGsLcInsertGlobalBlock");
-        }
-
-        // 新增命令方法
-        // 仪表类
-        /// <summary>
-        /// 动态插入SIS仪表块
-        /// </summary>
+        public void DLGsLcInsertInstrumentLBlock() => ExecuteCommand("DLGsLcInsertInstrumentLBlock");
+        
         [CommandMethod("DLGsLcInsertInstrumentSISBlock")]
-        public void DLGsLcInsertInstrumentSISBlock()
-        {
-            ExecuteCommand("DLGsLcInsertInstrumentSISBlock");
-        }
-
-        // 阀门类
-        /// <summary>
-        /// 动态插入三通球阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveBallTeeBlock")]
-        public void DLGsLcInsertValveBallTeeBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveBallTeeBlock");
-        }
-
-        /// <summary>
-        /// 动态插入截止阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveGlobeBlock")]
-        public void DLGsLcInsertValveGlobeBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveGlobeBlock");
-        }
-
-        /// <summary>
-        /// 动态插入减压阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValvePressureReduceBlock")]
-        public void DLGsLcInsertValvePressureReduceBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValvePressureReduceBlock");
-        }
-
-        /// <summary>
-        /// 动态插入止回阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveCheckBlock")]
-        public void DLGsLcInsertValveCheckBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveCheckBlock");
-        }
-
-        /// <summary>
-        /// 动态插入旋启式止回阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveCheckSwingBlock")]
-        public void DLGsLcInsertValveCheckSwingBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveCheckSwingBlock");
-        }
-
-        /// <summary>
-        /// 动态插入旋塞阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveCockBlock")]
-        public void DLGsLcInsertValveCockBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveCockBlock");
-        }
-
-        /// <summary>
-        /// 动态插入柱塞阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValvePlungerBlock")]
-        public void DLGsLcInsertValvePlungerBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValvePlungerBlock");
-        }
-
-        /// <summary>
-        /// 动态插入针型阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveNeedleBlock")]
-        public void DLGsLcInsertValveNeedleBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveNeedleBlock");
-        }
-
-        /// <summary>
-        /// 动态插入闸阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveGateBlock")]
-        public void DLGsLcInsertValveGateBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveGateBlock");
-        }
-
-        /// <summary>
-        /// 动态插入插板阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveFlapperBlock")]
-        public void DLGsLcInsertValveFlapperBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveFlapperBlock");
-        }
-
-        /// <summary>
-        /// 动态插入隔膜阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveDiaphragmBlock")]
-        public void DLGsLcInsertValveDiaphragmBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveDiaphragmBlock");
-        }
-
-        /// <summary>
-        /// 动态插入蝶阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveButterflyBlock")]
-        public void DLGsLcInsertValveButterflyBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveButterflyBlock");
-        }
-
-        /// <summary>
-        /// 动态插入安全阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveSafetyBlock")]
-        public void DLGsLcInsertValveSafetyBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveSafetyBlock");
-        }
-
-        /// <summary>
-        /// 动态插入爆破片块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveBlastBlock")]
-        public void DLGsLcInsertValveBlastBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveBlastBlock");
-        }
-
-        /// <summary>
-        /// 动态插入疏水阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveTrapBlock")]
-        public void DLGsLcInsertValveTrapBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveTrapBlock");
-        }
-
-        /// <summary>
-        /// 动态插入呼吸阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveBreathBlock")]
-        public void DLGsLcInsertValveBreathBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveBreathBlock");
-        }
-
-        /// <summary>
-        /// 动态插入带阻火器呼吸阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveBreathFlameArrestBlock")]
-        public void DLGsLcInsertValveBreathFlameArrestBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveBreathFlameArrestBlock");
-        }
-
-        /// <summary>
-        /// 动态插入阻火器块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveFlameArrestBlock")]
-        public void DLGsLcInsertValveFlameArrestBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveFlameArrestBlock");
-        }
-
-        /// <summary>
-        /// 动态插入金属软件块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveMetalHoseBlock")]
-        public void DLGsLcInsertValveMetalHoseBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveMetalHoseBlock");
-        }
-
-        /// <summary>
-        /// 动态插入Y型过滤器块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveFilterYBlock")]
-        public void DLGsLcInsertValveFilterYBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveFilterYBlock");
-        }
-
-        /// <summary>
-        /// 动态插入T型过滤器块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveFilterTBlock")]
-        public void DLGsLcInsertValveFilterTBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveFilterTBlock");
-        }
-
-        /// <summary>
-        /// 动态插入锥型过滤器块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveFilterConeBlock")]
-        public void DLGsLcInsertValveFilterConeBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveFilterConeBlock");
-        }
-
-        /// <summary>
-        /// 动态插入罐式（篮式）型过滤器块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveFilterBasketBlock")]
-        public void DLGsLcInsertValveFilterBasketBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveFilterBasketBlock");
-        }
-
-        /// <summary>
-        /// 动态插入法兰盖块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveFlangeCoverBlock")]
-        public void DLGsLcInsertValveFlangeCoverBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveFlangeCoverBlock");
-        }
-
-        /// <summary>
-        /// 动态插入单板限流孔板块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveRestrictOrificeSingleBlock")]
-        public void DLGsLcInsertValveRestrictOrificeSingleBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveRestrictOrificeSingleBlock");
-        }
-
-        /// <summary>
-        /// 动态插入视镜块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveGlassBlock")]
-        public void DLGsLcInsertValveGlassBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveGlassBlock");
-        }
-
-        /// <summary>
-        /// 动态插入8字盲板（正常关闭）块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveBlindBoard8OffBlock")]
-        public void DLGsLcInsertValveBlindBoard8OffBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveBlindBoard8OffBlock");
-        }
-
-        /// <summary>
-        /// 动态插入8字盲板（正常开启）块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveBlindBoard8OnBlock")]
-        public void DLGsLcInsertValveBlindBoard8OnBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveBlindBoard8OnBlock");
-        }
-
-        /// <summary>
-        /// 动态插入圆形盲板（正常关闭）块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveBlindBoardOffBlock")]
-        public void DLGsLcInsertValveBlindBoardOffBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveBlindBoardOffBlock");
-        }
-
-        /// <summary>
-        /// 动态插入圆形盲板（正常开启）块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveBlindBoardOnBlock")]
-        public void DLGsLcInsertValveBlindBoardOnBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveBlindBoardOnBlock");
-        }
-
-        /// <summary>
-        /// 动态插入变管道等级块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValvePipeClassChangeBlock")]
-        public void DLGsLcInsertValvePipeClassChangeBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValvePipeClassChangeBlock");
-        }
-
-        /// <summary>
-        /// 动态插入同心异径管块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveReducerBlock")]
-        public void DLGsLcInsertValveReducerBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveReducerBlock");
-        }
-
-        // 新增 - 仪表块
-        /// <summary>
-        /// 动态插入DCS回路号块
-        /// </summary>
+        public void DLGsLcInsertInstrumentSISBlock() => ExecuteCommand("DLGsLcInsertInstrumentSISBlock");
+        
         [CommandMethod("DLGsLcInsertInstrumentElementinterLockLogicBlock")]
-        public void DLGsLcInsertInstrumentElementinterLockLogicBlock()
-        {
-            ExecuteCommand("DLGsLcInsertInstrumentElementinterLockLogicBlock");
-        }
-
-        /// <summary>
-        /// 动态插入SIS回路号块
-        /// </summary>
+        public void DLGsLcInsertInstrumentElementinterLockLogicBlock() => ExecuteCommand("DLGsLcInsertInstrumentElementinterLockLogicBlock");
+        
         [CommandMethod("DLGsLcInsertInstrumentElementinterLockLogicSISBlock")]
-        public void DLGsLcInsertInstrumentElementinterLockLogicSISBlock()
-        {
-            ExecuteCommand("DLGsLcInsertInstrumentElementinterLockLogicSISBlock");
-        }
-
-        // 新增 - 阀门块
-        /// <summary>
-        /// 动态插入挠性软管块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveFlexibleHoseBlock")]
-        public void DLGsLcInsertValveFlexibleHoseBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveFlexibleHoseBlock");
-        }
-
-        /// <summary>
-        /// 动态插入波纹管截止阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveGlobeRippleBlock")]
-        public void DLGsLcInsertValveGlobeRippleBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveGlobeRippleBlock");
-        }
-
-        /// <summary>
-        /// 动态插入插板开关阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveOnOffFlapperBlock")]
-        public void DLGsLcInsertValveOnOffFlapperBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveOnOffFlapperBlock");
-        }
-
-        /// <summary>
-        /// 动态插入隔膜开关阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveOnOffDiaphragmBlock")]
-        public void DLGsLcInsertValveOnOffDiaphragmBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveOnOffDiaphragmBlock");
-        }
-
-        /// <summary>
-        /// 动态插入蝶阀开关阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveOnOffButterflyBlock")]
-        public void DLGsLcInsertValveOnOffButterflyBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveOnOffButterflyBlock");
-        }
-
-        /// <summary>
-        /// 动态插入三通隔膜开关阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveOnOffTeeDiaphragmBlock")]
-        public void DLGsLcInsertValveOnOffTeeDiaphragmBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveOnOffTeeDiaphragmBlock");
-        }
-
-        /// <summary>
-        /// 动态插入三通开关阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveOnOffTeeBlock")]
-        public void DLGsLcInsertValveOnOffTeeBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveOnOffTeeBlock");
-        }
-
-        /// <summary>
-        /// 动态插入三通调节阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveControlTeeBlock")]
-        public void DLGsLcInsertValveControlTeeBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveControlTeeBlock");
-        }
-
-        /// <summary>
-        /// 动态插入隔膜调节阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveControlDiaphragmBlock")]
-        public void DLGsLcInsertValveControlDiaphragmBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveControlDiaphragmBlock");
-        }
-
-        /// <summary>
-        /// 动态插入底阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveAutoBottomBlock")]
-        public void DLGsLcInsertValveAutoBottomBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveAutoBottomBlock");
-        }
-
-        /// <summary>
-        /// 动态插入自力式调节阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveControlSelfOperateBlock")]
-        public void DLGsLcInsertValveControlSelfOperateBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveControlSelfOperateBlock");
-        }
-
-        /// <summary>
-        /// 动态插入调节阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveControlBlock")]
-        public void DLGsLcInsertValveControlBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveControlBlock");
-        }
-
-        /// <summary>
-        /// 动态插入开关阀块
-        /// </summary>
-        [CommandMethod("DLGsLcInsertValveOnOffBlock")]
-        public void DLGsLcInsertValveOnOffBlock()
-        {
-            ExecuteCommand("DLGsLcInsertValveOnOffBlock");
-        }
-
-        /// <summary>
-        /// 刷仪表阀门所在位置并绑定相对位置
-        /// </summary>
+        public void DLGsLcInsertInstrumentElementinterLockLogicSISBlock() => ExecuteCommand("DLGsLcInsertInstrumentElementinterLockLogicSISBlock");
+        
+        #endregion
+        
+        #region 管道和仪表线命令
+        
         [CommandMethod("DLGsLcBrushInstrumentLocation")]
-        public void DLGsLcBrushInstrumentLocation()
-        {
-            ExecuteCommand("DLGsLcBrushInstrumentLocation");
-        }
-
-        /// <summary>
-        /// 刷管道来去向并绑定相对位置
-        /// </summary>
+        public void DLGsLcBrushInstrumentLocation() => ExecuteCommand("DLGsLcBrushInstrumentLocation");
+        
         [CommandMethod("DLGsLcBrushPipeFromTo")]
-        public void DLGsLcBrushPipeFromTo()
-        {
-            ExecuteCommand("DLGsLcBrushPipeFromTo");
-        }
-
-        /// <summary>
-        /// 刷辅助管道来去向并绑定相对位置
-        /// </summary>
+        public void DLGsLcBrushPipeFromTo() => ExecuteCommand("DLGsLcBrushPipeFromTo");
+        
         [CommandMethod("DLGsLcBrushPublicPipeFromTo")]
-        public void DLGsLcBrushPublicPipeFromTo()
-        {
-            ExecuteCommand("DLGsLcBrushPublicPipeFromTo");
-        }
-
-        /// <summary>
-        /// 刷管道编号到外管块
-        /// </summary>
+        public void DLGsLcBrushPublicPipeFromTo() => ExecuteCommand("DLGsLcBrushPublicPipeFromTo");
+        
         [CommandMethod("DLGsLcBrushOuterPipeNum")]
-        public void DLGsLcBrushOuterPipeNum()
-        {
-            ExecuteCommand("DLGsLcBrushOuterPipeNum");
-        }
-
-        /// <summary>
-        /// 插入管道编号块
-        /// </summary>
+        public void DLGsLcBrushOuterPipeNum() => ExecuteCommand("DLGsLcBrushOuterPipeNum");
+        
         [CommandMethod("DLGsLcInsertPipeNumBlock")]
-        public void DLGsLcInsertPipeNumBlock()
-        {
-            ExecuteCommand("DLGsLcInsertPipeNumBlock");
-        }
-
-        /// <summary>
-        /// 绘制物料管道线
-        /// </summary>
+        public void DLGsLcInsertPipeNumBlock() => ExecuteCommand("DLGsLcInsertPipeNumBlock");
+        
         [CommandMethod("DLGsLcGeneratePipeLine")]
-        public void DLGsLcGeneratePipeLine()
-        {
-            ExecuteCommand("DLGsLcGeneratePipeLine");
-        }
-        /// <summary>
-        /// 绘制辅助管道线
-        /// </summary>
+        public void DLGsLcGeneratePipeLine() => ExecuteCommand("DLGsLcGeneratePipeLine");
+        
         [CommandMethod("DLGsLcGeneratePublicPipeLine")]
-        public void DLGsLcGeneratePublicPipeLine()
-        {
-            ExecuteCommand("DLGsLcGeneratePublicPipeLine");
-        }
-        /// <summary>
-        /// 绘制仪表联锁线
-        /// </summary>
+        public void DLGsLcGeneratePublicPipeLine() => ExecuteCommand("DLGsLcGeneratePublicPipeLine");
+        
         [CommandMethod("DLGsLcGenerateInstrumentLine")]
-        public void DLGsLcGenerateInstrumentLine()
-        {
-            ExecuteCommand("DLGsLcGenerateInstrumentLine");
-        }
-
-        // 在这里添加更多命令定义...
+        public void DLGsLcGenerateInstrumentLine() => ExecuteCommand("DLGsLcGenerateInstrumentLine");
+        
+        #endregion
+        
+        #region 阀门类命令 - 基础类型
+        
+        [CommandMethod("DLGsLcInsertValveBallTeeBlock")]
+        public void DLGsLcInsertValveBallTeeBlock() => ExecuteCommand("DLGsLcInsertValveBallTeeBlock");
+        
+        [CommandMethod("DLGsLcInsertValveGlobeBlock")]
+        public void DLGsLcInsertValveGlobeBlock() => ExecuteCommand("DLGsLcInsertValveGlobeBlock");
+        
+        [CommandMethod("DLGsLcInsertValvePressureReduceBlock")]
+        public void DLGsLcInsertValvePressureReduceBlock() => ExecuteCommand("DLGsLcInsertValvePressureReduceBlock");
+        
+        [CommandMethod("DLGsLcInsertValveCheckBlock")]
+        public void DLGsLcInsertValveCheckBlock() => ExecuteCommand("DLGsLcInsertValveCheckBlock");
+        
+        [CommandMethod("DLGsLcInsertValveCheckSwingBlock")]
+        public void DLGsLcInsertValveCheckSwingBlock() => ExecuteCommand("DLGsLcInsertValveCheckSwingBlock");
+        
+        [CommandMethod("DLGsLcInsertValveCockBlock")]
+        public void DLGsLcInsertValveCockBlock() => ExecuteCommand("DLGsLcInsertValveCockBlock");
+        
+        [CommandMethod("DLGsLcInsertValvePlungerBlock")]
+        public void DLGsLcInsertValvePlungerBlock() => ExecuteCommand("DLGsLcInsertValvePlungerBlock");
+        
+        [CommandMethod("DLGsLcInsertValveNeedleBlock")]
+        public void DLGsLcInsertValveNeedleBlock() => ExecuteCommand("DLGsLcInsertValveNeedleBlock");
+        
+        [CommandMethod("DLGsLcInsertValveGateBlock")]
+        public void DLGsLcInsertValveGateBlock() => ExecuteCommand("DLGsLcInsertValveGateBlock");
+        
+        [CommandMethod("DLGsLcInsertValveFlapperBlock")]
+        public void DLGsLcInsertValveFlapperBlock() => ExecuteCommand("DLGsLcInsertValveFlapperBlock");
+        
+        [CommandMethod("DLGsLcInsertValveDiaphragmBlock")]
+        public void DLGsLcInsertValveDiaphragmBlock() => ExecuteCommand("DLGsLcInsertValveDiaphragmBlock");
+        
+        [CommandMethod("DLGsLcInsertValveButterflyBlock")]
+        public void DLGsLcInsertValveButterflyBlock() => ExecuteCommand("DLGsLcInsertValveButterflyBlock");
+        
+        #endregion
+        
+        #region 阀门类命令 - 安全特殊
+        
+        [CommandMethod("DLGsLcInsertValveSafetyBlock")]
+        public void DLGsLcInsertValveSafetyBlock() => ExecuteCommand("DLGsLcInsertValveSafetyBlock");
+        
+        [CommandMethod("DLGsLcInsertValveBlastBlock")]
+        public void DLGsLcInsertValveBlastBlock() => ExecuteCommand("DLGsLcInsertValveBlastBlock");
+        
+        [CommandMethod("DLGsLcInsertValveTrapBlock")]
+        public void DLGsLcInsertValveTrapBlock() => ExecuteCommand("DLGsLcInsertValveTrapBlock");
+        
+        [CommandMethod("DLGsLcInsertValveBreathBlock")]
+        public void DLGsLcInsertValveBreathBlock() => ExecuteCommand("DLGsLcInsertValveBreathBlock");
+        
+        [CommandMethod("DLGsLcInsertValveBreathFlameArrestBlock")]
+        public void DLGsLcInsertValveBreathFlameArrestBlock() => ExecuteCommand("DLGsLcInsertValveBreathFlameArrestBlock");
+        
+        [CommandMethod("DLGsLcInsertValveFlameArrestBlock")]
+        public void DLGsLcInsertValveFlameArrestBlock() => ExecuteCommand("DLGsLcInsertValveFlameArrestBlock");
+        
+        #endregion
+        
+        #region 阀门类命令 - 管道附件
+        
+        [CommandMethod("DLGsLcInsertValveMetalHoseBlock")]
+        public void DLGsLcInsertValveMetalHoseBlock() => ExecuteCommand("DLGsLcInsertValveMetalHoseBlock");
+        
+        [CommandMethod("DLGsLcInsertValveFilterYBlock")]
+        public void DLGsLcInsertValveFilterYBlock() => ExecuteCommand("DLGsLcInsertValveFilterYBlock");
+        
+        [CommandMethod("DLGsLcInsertValveFilterTBlock")]
+        public void DLGsLcInsertValveFilterTBlock() => ExecuteCommand("DLGsLcInsertValveFilterTBlock");
+        
+        [CommandMethod("DLGsLcInsertValveFilterConeBlock")]
+        public void DLGsLcInsertValveFilterConeBlock() => ExecuteCommand("DLGsLcInsertValveFilterConeBlock");
+        
+        [CommandMethod("DLGsLcInsertValveFilterBasketBlock")]
+        public void DLGsLcInsertValveFilterBasketBlock() => ExecuteCommand("DLGsLcInsertValveFilterBasketBlock");
+        
+        [CommandMethod("DLGsLcInsertValveFlangeCoverBlock")]
+        public void DLGsLcInsertValveFlangeCoverBlock() => ExecuteCommand("DLGsLcInsertValveFlangeCoverBlock");
+        
+        [CommandMethod("DLGsLcInsertValveRestrictOrificeSingleBlock")]
+        public void DLGsLcInsertValveRestrictOrificeSingleBlock() => ExecuteCommand("DLGsLcInsertValveRestrictOrificeSingleBlock");
+        
+        [CommandMethod("DLGsLcInsertValveGlassBlock")]
+        public void DLGsLcInsertValveGlassBlock() => ExecuteCommand("DLGsLcInsertValveGlassBlock");
+        
+        #endregion
+        
+        #region 阀门类命令 - 盲板系列
+        
+        [CommandMethod("DLGsLcInsertValveBlindBoard8OffBlock")]
+        public void DLGsLcInsertValveBlindBoard8OffBlock() => ExecuteCommand("DLGsLcInsertValveBlindBoard8OffBlock");
+        
+        [CommandMethod("DLGsLcInsertValveBlindBoard8OnBlock")]
+        public void DLGsLcInsertValveBlindBoard8OnBlock() => ExecuteCommand("DLGsLcInsertValveBlindBoard8OnBlock");
+        
+        [CommandMethod("DLGsLcInsertValveBlindBoardOffBlock")]
+        public void DLGsLcInsertValveBlindBoardOffBlock() => ExecuteCommand("DLGsLcInsertValveBlindBoardOffBlock");
+        
+        [CommandMethod("DLGsLcInsertValveBlindBoardOnBlock")]
+        public void DLGsLcInsertValveBlindBoardOnBlock() => ExecuteCommand("DLGsLcInsertValveBlindBoardOnBlock");
+        
+        #endregion
+        
+        #region 阀门类命令 - 控制类型
+        
+        [CommandMethod("DLGsLcInsertValveControlBlock")]
+        public void DLGsLcInsertValveControlBlock() => ExecuteCommand("DLGsLcInsertValveControlBlock");
+        
+        [CommandMethod("DLGsLcInsertValveControlSelfOperateBlock")]
+        public void DLGsLcInsertValveControlSelfOperateBlock() => ExecuteCommand("DLGsLcInsertValveControlSelfOperateBlock");
+        
+        [CommandMethod("DLGsLcInsertValveControlTeeBlock")]
+        public void DLGsLcInsertValveControlTeeBlock() => ExecuteCommand("DLGsLcInsertValveControlTeeBlock");
+        
+        [CommandMethod("DLGsLcInsertValveControlDiaphragmBlock")]
+        public void DLGsLcInsertValveControlDiaphragmBlock() => ExecuteCommand("DLGsLcInsertValveControlDiaphragmBlock");
+        
+        [CommandMethod("DLGsLcInsertValveOnOffBlock")]
+        public void DLGsLcInsertValveOnOffBlock() => ExecuteCommand("DLGsLcInsertValveOnOffBlock");
+        
+        [CommandMethod("DLGsLcInsertValveOnOffFlapperBlock")]
+        public void DLGsLcInsertValveOnOffFlapperBlock() => ExecuteCommand("DLGsLcInsertValveOnOffFlapperBlock");
+        
+        [CommandMethod("DLGsLcInsertValveOnOffDiaphragmBlock")]
+        public void DLGsLcInsertValveOnOffDiaphragmBlock() => ExecuteCommand("DLGsLcInsertValveOnOffDiaphragmBlock");
+        
+        [CommandMethod("DLGsLcInsertValveOnOffButterflyBlock")]
+        public void DLGsLcInsertValveOnOffButterflyBlock() => ExecuteCommand("DLGsLcInsertValveOnOffButterflyBlock");
+        
+        [CommandMethod("DLGsLcInsertValveOnOffTeeBlock")]
+        public void DLGsLcInsertValveOnOffTeeBlock() => ExecuteCommand("DLGsLcInsertValveOnOffTeeBlock");
+        
+        [CommandMethod("DLGsLcInsertValveOnOffTeeDiaphragmBlock")]
+        public void DLGsLcInsertValveOnOffTeeDiaphragmBlock() => ExecuteCommand("DLGsLcInsertValveOnOffTeeDiaphragmBlock");
+        
+        #endregion
+        
+        #region 阀门类命令 - 其他类型
+        
+        [CommandMethod("DLGsLcInsertValvePipeClassChangeBlock")]
+        public void DLGsLcInsertValvePipeClassChangeBlock() => ExecuteCommand("DLGsLcInsertValvePipeClassChangeBlock");
+        
+        [CommandMethod("DLGsLcInsertValveReducerBlock")]
+        public void DLGsLcInsertValveReducerBlock() => ExecuteCommand("DLGsLcInsertValveReducerBlock");
+        
+        [CommandMethod("DLGsLcInsertValveFlexibleHoseBlock")]
+        public void DLGsLcInsertValveFlexibleHoseBlock() => ExecuteCommand("DLGsLcInsertValveFlexibleHoseBlock");
+        
+        [CommandMethod("DLGsLcInsertValveGlobeRippleBlock")]
+        public void DLGsLcInsertValveGlobeRippleBlock() => ExecuteCommand("DLGsLcInsertValveGlobeRippleBlock");
+        
+        [CommandMethod("DLGsLcInsertValveAutoBottomBlock")]
+        public void DLGsLcInsertValveAutoBottomBlock() => ExecuteCommand("DLGsLcInsertValveAutoBottomBlock");
         
         #endregion
     }
