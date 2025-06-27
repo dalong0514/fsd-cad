@@ -2,10 +2,12 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
+using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Runtime;
+using Autodesk.AutoCAD.EditorInput;
 
 namespace fsd_cad.Tests.Helpers
 {
@@ -155,6 +157,67 @@ namespace fsd_cad.Tests.Helpers
             Thread.Sleep(5000);
             
             return process;
+        }
+
+        /// <summary>
+        /// 在AutoCAD命令行中运行所有集成测试
+        /// </summary>
+        [CommandMethod("RUNINTEGRATIONTESTS")]
+        public static void RunIntegrationTests()
+        {
+            try
+            {
+                // 初始化CAD环境
+                InitializeCADEnvironment();
+                
+                // 获取当前文档
+                var doc = Application.DocumentManager.MdiActiveDocument;
+                var ed = doc.Editor;
+                
+                ed.WriteMessage("\n开始运行CAD集成测试...\n");
+                
+                // 运行所有集成测试方法
+                var testClass = new fsd_cad.Tests.Integration.CADIntegrationTests();
+                
+                // 模拟MSTest框架的测试执行
+                RunTestMethod(testClass, nameof(fsd_cad.Tests.Integration.CADIntegrationTests.CADEnvironment_VerifyBasicFunctionality), ed);
+                RunTestMethod(testClass, nameof(fsd_cad.Tests.Integration.CADIntegrationTests.UtilsGetDraFrameInfoJObjectByXdata_WithRealCADEnvironment_FullIntegrationTest), ed);
+                RunTestMethod(testClass, nameof(fsd_cad.Tests.Integration.CADIntegrationTests.UtilsGetDraFrameInfoJObjectByXdata_CreateTestBlockReference_VerifyXDataReading), ed);
+                
+                ed.WriteMessage("\n集成测试执行完成。\n");
+            }
+            catch (System.Exception ex)
+            {
+                var doc = Application.DocumentManager.MdiActiveDocument;
+                var ed = doc.Editor;
+                ed.WriteMessage($"\n测试执行失败: {ex.Message}\n");
+            }
+        }
+
+        /// <summary>
+        /// 运行单个测试方法
+        /// </summary>
+        private static void RunTestMethod(object testInstance, string methodName, Editor editor)
+        {
+            try
+            {
+                editor.WriteMessage($"\n正在运行测试: {methodName}");
+                
+                var method = testInstance.GetType().GetMethod(methodName);
+                if (method != null)
+                {
+                    method.Invoke(testInstance, null);
+                    editor.WriteMessage(" - 通过\n");
+                }
+                else
+                {
+                    editor.WriteMessage(" - 跳过（方法未找到）\n");
+                }
+            }
+            catch (System.Exception ex)
+            {
+                editor.WriteMessage($" - 失败: {ex.Message}\n");
+            }
         }
     }
 } 
