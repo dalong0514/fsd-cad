@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <!-- 测试运行设置 -->
+  <RunConfiguration>
+    <!-- 测试主机进程的位数 -->
+    <TargetPlatform>x64</TargetPlatform>
+    
+    <!-- .NET Framework 版本 -->
+    <TargetFrameworkVersion>Framework462</TargetFrameworkVersion>
+    
+    <!-- 测试适配器路径 -->
+    <TestAdaptersPaths>%UserProfile%\.nuget\packages</TestAdaptersPaths>
+    
+    <!-- 测试超时时间（毫秒） -->
+    <TestSessionTimeout>600000</TestSessionTimeout>
+    
+    <!-- 禁用测试并行运行（对CAD测试很重要） -->
+    <MaxCpuCount>1</MaxCpuCount>
+  </RunConfiguration>
+
+  <!-- MSTest 设置 -->
+  <MSTest>
+    <!-- 测试超时时间（毫秒） -->
+    <TestTimeout>300000</TestTimeout>
+    
+    <!-- 部署设置 -->
+    <DeploymentEnabled>true</DeploymentEnabled>
+    
+    <!-- 强制导入测试类 -->
+    <ForcedLegacyMode>false</ForcedLegacyMode>
+    
+    <!-- 启用测试方法的并行执行（对CAD测试设为false） -->
+    <Parallelize>
+      <Workers>1</Workers>
+      <Scope>ClassLevel</Scope>
+    </Parallelize>
+  </MSTest>
+
+  <!-- 数据收集器设置 -->
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <!-- 代码覆盖率收集器 -->
+      <DataCollector friendlyName="Code Coverage" uri="datacollector://Microsoft/CodeCoverage/2.0" assemblyQualifiedName="Microsoft.VisualStudio.Coverage.DynamicCoverageDataCollector, Microsoft.VisualStudio.TraceCollector, Version=11.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+        <Configuration>
+          <CodeCoverage>
+            <!-- 包含的程序集 -->
+            <ModulePaths>
+              <Include>
+                <ModulePath>.*dataflow-cs\.dll$</ModulePath>
+              </Include>
+            </ModulePaths>
+            
+            <!-- 排除的属性 -->
+            <Attributes>
+              <Exclude>
+                <Attribute>^System\.Diagnostics\.DebuggerHiddenAttribute$</Attribute>
+                <Attribute>^System\.Diagnostics\.DebuggerNonUserCodeAttribute$</Attribute>
+                <Attribute>^System\.Runtime\.CompilerServices\.CompilerGeneratedAttribute$</Attribute>
+                <Attribute>^System\.CodeDom\.Compiler\.GeneratedCodeAttribute$</Attribute>
+                <Attribute>^System\.Diagnostics\.CodeAnalysis\.ExcludeFromCodeCoverageAttribute$</Attribute>
+              </Exclude>
+            </Attributes>
+          </CodeCoverage>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+
+  <!-- 测试参数 -->
+  <TestRunParameters>
+    <Parameter name="CADPath" value="C:\Program Files\Autodesk\AutoCAD 2021\acad.exe" />
+    <Parameter name="TestDataPath" value=".\TestData" />
+    <Parameter name="LogLevel" value="Information" />
+  </TestRunParameters>
+</RunSettings> 
