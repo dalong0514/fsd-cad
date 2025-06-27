@@ -8,14 +8,14 @@ using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 
-namespace fsd_cad.Tests.Integration
+namespace fsd_cad.Tests.IntegrationTests
 {
     /// <summary>
     /// CAD集成测试类 - 需要完整的AutoCAD环境
     /// 注意：这些测试只能在AutoCAD上下文中运行
     /// </summary>
     [TestClass]
-    public class CADIntegrationTests
+    public class CADIntegrationUtilsCommonTests
     {
         /// <summary>
         /// 测试类初始化 - 在所有测试运行前执行一次

@@ -177,13 +177,13 @@ namespace fsd_cad.Tests.Helpers
                 ed.WriteMessage("\n开始运行CAD集成测试...\n");
                 
                 // 运行所有集成测试方法
-                var testClass = new fsd_cad.Tests.Integration.CADIntegrationTests();
+                var testClass = new fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests();
                 
                 // 模拟MSTest框架的测试执行
-                RunTestMethod(testClass, nameof(fsd_cad.Tests.Integration.CADIntegrationTests.CADEnvironment_VerifyBasicFunctionality), ed);
-                RunTestMethod(testClass, nameof(fsd_cad.Tests.Integration.CADIntegrationTests.UtilsGetDraFrameInfoJObjectByXdata_WithValidBlockReference_ReturnsValidJObject), ed);
-                RunTestMethod(testClass, nameof(fsd_cad.Tests.Integration.CADIntegrationTests.UtilsGetDraFrameInfoJObjectByXdata_WithTextEntitiesContainingXData_ReturnsCorrectJObject), ed);
-                RunTestMethod(testClass, nameof(fsd_cad.Tests.Integration.CADIntegrationTests.UtilsGetDraFrameInfoJObjectByXdata_WithInvalidObjectId_HandlesGracefully), ed);
+                RunTestMethod(testClass, nameof(fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests.CADEnvironment_VerifyBasicFunctionality), ed);
+                RunTestMethod(testClass, nameof(fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests.UtilsGetDraFrameInfoJObjectByXdata_WithValidBlockReference_ReturnsValidJObject), ed);
+                RunTestMethod(testClass, nameof(fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests.UtilsGetDraFrameInfoJObjectByXdata_WithTextEntitiesContainingXData_ReturnsCorrectJObject), ed);
+                RunTestMethod(testClass, nameof(fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests.UtilsGetDraFrameInfoJObjectByXdata_WithInvalidObjectId_HandlesGracefully), ed);
                 
                 ed.WriteMessage("\n集成测试执行完成。\n");
             }
@@ -213,12 +213,12 @@ namespace fsd_cad.Tests.Helpers
                 ed.WriteMessage("\n开始运行UtilsGetDraFrameInfoJObjectByXdata测试...\n");
                 
                 // 运行UtilsGetDraFrameInfoJObjectByXdata相关测试方法
-                var testClass = new fsd_cad.Tests.Integration.CADIntegrationTests();
+                var testClass = new fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests();
                 
                 // 运行每个测试方法
-                RunTestMethod(testClass, nameof(fsd_cad.Tests.Integration.CADIntegrationTests.UtilsGetDraFrameInfoJObjectByXdata_WithValidBlockReference_ReturnsValidJObject), ed);
-                RunTestMethod(testClass, nameof(fsd_cad.Tests.Integration.CADIntegrationTests.UtilsGetDraFrameInfoJObjectByXdata_WithTextEntitiesContainingXData_ReturnsCorrectJObject), ed);
-                RunTestMethod(testClass, nameof(fsd_cad.Tests.Integration.CADIntegrationTests.UtilsGetDraFrameInfoJObjectByXdata_WithInvalidObjectId_HandlesGracefully), ed);
+                RunTestMethod(testClass, nameof(fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests.UtilsGetDraFrameInfoJObjectByXdata_WithValidBlockReference_ReturnsValidJObject), ed);
+                RunTestMethod(testClass, nameof(fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests.UtilsGetDraFrameInfoJObjectByXdata_WithTextEntitiesContainingXData_ReturnsCorrectJObject), ed);
+                RunTestMethod(testClass, nameof(fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests.UtilsGetDraFrameInfoJObjectByXdata_WithInvalidObjectId_HandlesGracefully), ed);
                 
                 ed.WriteMessage("\nUtilsGetDraFrameInfoJObjectByXdata测试执行完成。\n");
             }

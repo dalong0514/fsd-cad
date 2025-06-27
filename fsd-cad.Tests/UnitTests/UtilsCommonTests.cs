@@ -1,7 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using dataflow_cs.Utils.CADUtils;
 
-namespace fsd_cad.Tests.Utils
+namespace fsd_cad.Tests.UnitTests
 {
     [TestClass]
     public class UtilsCommonTests
