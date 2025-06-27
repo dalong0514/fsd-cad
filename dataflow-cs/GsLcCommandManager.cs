@@ -8,7 +8,7 @@ using dataflow_cs.Business.Commands.GsPg;
 using dataflow_cs.Business.Commands.Common;
 using dataflow_cs.Business.Commands.GsLc;
 
-[assembly: CommandClass(typeof(dataflow_cs.CommandManager))]
+[assembly: CommandClass(typeof(dataflow_cs.GsLcCommandManager))]
 
 namespace dataflow_cs
 {
@@ -16,7 +16,7 @@ namespace dataflow_cs
     /// 推荐的命令管理器实现 - 分类管理 + 轻量配置
     /// 注册和CommandMethod定义按类别紧密组织，避免遗漏
     /// </summary>
-    public class CommandManager
+    public class GsLcCommandManager
     {
         private static Dictionary<string, ICommandHandler> _commandHandlers = new Dictionary<string, ICommandHandler>();
         private static CategoryCommandManager _categoryManager;
@@ -24,7 +24,7 @@ namespace dataflow_cs
         /// <summary>
         /// 静态构造函数，注册所有命令处理器
         /// </summary>
-        static CommandManager()
+        static GsLcCommandManager()
         {
             try
             {
