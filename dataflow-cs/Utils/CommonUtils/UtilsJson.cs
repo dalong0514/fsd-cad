@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace dataflow_cs.Utils.CADUtils
+namespace dataflow_cs.Utils.CommonUtils
 {
     /// <summary>
     /// JSON操作工具类，提供JSON对象的扩展方法

@@ -10,8 +10,9 @@ using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
 using System.Text.RegularExpressions;
 using dataflow_cs.Utils.ConstUtils;
+using dataflow_cs.Utils.CADUtils;
 
-namespace dataflow_cs.Utils.CADUtils
+namespace dataflow_cs.Utils.CommonUtils
 {
     /// <summary>
     /// AutoCAD通用工具类，提供各种通用操作方法

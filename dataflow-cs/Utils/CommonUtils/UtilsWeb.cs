@@ -9,8 +9,9 @@ using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
 using System.IO;
 using System.Net;
+using dataflow_cs.Utils.CADUtils;
 
-namespace dataflow_cs.Utils.CADUtils
+namespace dataflow_cs.Utils.CommonUtils
 {
     /// <summary>
     /// Web请求工具类，用于发送HTTP请求与Web服务交互

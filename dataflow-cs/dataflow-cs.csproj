@@ -119,12 +119,12 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Utils\CADUtils\UtilsBlock.cs" />
     <Compile Include="Utils\CADUtils\UtilsCADActive.cs" />
-    <Compile Include="Utils\CADUtils\UtilsCommon.cs" />
+    <Compile Include="Utils\CommonUtils\UtilsCommon.cs" />
     <Compile Include="Utils\CADUtils\UtilsGeometry.cs" />
-    <Compile Include="Utils\CADUtils\UtilsJson.cs" />
+    <Compile Include="Utils\CommonUtils\UtilsJson.cs" />
     <Compile Include="Utils\CADUtils\UtilsPolyline.cs" />
     <Compile Include="Utils\CADUtils\UtilsSelectionSet.cs" />
-    <Compile Include="Utils\CADUtils\UtilsWeb.cs" />
+    <Compile Include="Utils\CommonUtils\UtilsWeb.cs" />
     <Compile Include="Utils\CADUtils\UtilsZoom.cs" />
     <Compile Include="Utils\ConstUtils\ConstBlockName.cs" />
     <Compile Include="Utils\ConstUtils\ConstFileName.cs" />
