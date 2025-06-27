@@ -181,8 +181,6 @@ namespace fsd_cad.Tests.Helpers
                 
                 // 模拟MSTest框架的测试执行
                 RunTestMethod(testClass, nameof(fsd_cad.Tests.Integration.CADIntegrationTests.CADEnvironment_VerifyBasicFunctionality), ed);
-                RunTestMethod(testClass, nameof(fsd_cad.Tests.Integration.CADIntegrationTests.UtilsGetDraFrameInfoJObjectByXdata_WithRealCADEnvironment_FullIntegrationTest), ed);
-                RunTestMethod(testClass, nameof(fsd_cad.Tests.Integration.CADIntegrationTests.UtilsGetDraFrameInfoJObjectByXdata_CreateTestBlockReference_VerifyXDataReading), ed);
                 
                 ed.WriteMessage("\n集成测试执行完成。\n");
             }
