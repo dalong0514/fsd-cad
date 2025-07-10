@@ -59,6 +59,7 @@ namespace dataflow_cs
             var commands = new ICommandHandler[]
             {
                 new LocateByHandleCommand(),
+                new CommonModifyBlockBasePointCommand(),
                 new AddCustomMenuCommand(),
                 new TestTemplateWindowCommand(),
                 new TestCommand()
@@ -79,6 +80,9 @@ namespace dataflow_cs
         
         [CommandMethod("DLTestTemplateWindow")]
         public void DLTestTemplateWindow() => ExecuteCommand("DLTestTemplateWindow");
+
+        [CommandMethod("DLCommandModifyBlockBasePoint")]
+        public void DLCommandModifyBlockBasePoint() => ExecuteCommand("DLCommandModifyBlockBasePoint");
         
         #endregion
         

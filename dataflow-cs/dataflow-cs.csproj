@@ -79,6 +79,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Business\Commands\Common\AddCustomMenuCommand.cs" />
+    <Compile Include="Business\Commands\Common\CommonModifyBlockBasePointCommand.cs" />
     <Compile Include="Business\Commands\Common\LocateByHandleCommand.cs" />
     <Compile Include="Business\Commands\Common\TestTemplateCommand.cs" />
     <Compile Include="Business\Commands\GsLc\GsLcBrushOuterPipeNumCommand.cs" />
