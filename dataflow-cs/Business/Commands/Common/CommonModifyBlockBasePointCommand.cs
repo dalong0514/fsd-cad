@@ -7,6 +7,9 @@ using System;
 using System.Windows;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Geometry;
+using System.Collections.Generic;
+using System.Linq;
+
 
 namespace dataflow_cs.Business.Commands.Common
 {
@@ -28,20 +31,51 @@ namespace dataflow_cs.Business.Commands.Common
         /// <returns>命令执行结果</returns>
         protected override bool ExecuteCore(Editor editor, Database database)
         {
-            try
+            using (var tr = UtilsCADActive.Database.TransactionManager.StartTransaction())
             {
-                // 显示测试信息
-                editor.WriteMessage("\n开始执行命令...");
-                
-                // 提示用户选择一个块参照
+                try
+                {
+                    // 提示用户选择一个块参照
+                    PromptSelectionResult selResult = editor.GetSelection();
+                    if (selResult.Status != PromptStatus.OK)
+                    {
+                        editor.WriteMessage("\n未选择块参照");
+                        return false;
+                    }
+                    ObjectId blockId = selResult.Value.GetObjectIds().FirstOrDefault();
+                    // 提示用户选择新的基点
+                    PromptPointOptions ppo = new PromptPointOptions("\n请选择新的基点: ");
+                    ppo.AllowNone = false;
+                    PromptPointResult ppr = editor.GetPoint(ppo);
+                    if (ppr.Status != PromptStatus.OK)
+                    {
+                        editor.WriteMessage("\n未选择新的基点");
+                        return false;
+                    }
+                    Point3d newBasePoint = ppr.Value;
+                    ModifyBlockBasePoint(blockId, newBasePoint, tr);
 
-                return false;
+                    tr.Commit();
+                    return true;
+
+                }
+                catch (Exception ex)
+                {
+                    editor.WriteMessage($"\n执行命令时发生错误: {ex.Message}");
+                    return false;
+                }
             }
-            catch (Exception ex)
-            {
-                editor.WriteMessage($"\n执行命令时发生错误: {ex.Message}");
-                return false;
-            }
+
+        }
+
+        /// <summary>
+        /// 修改块引用的基点，并更新图纸中所有该块的块参照的基点
+        /// </summary>
+        /// <param name="blockId">块参照的ObjectId</param>
+        /// <param name="newBasePoint">新的基点</param>
+        /// <param name="tr">事务</param>
+        private void ModifyBlockBasePoint(ObjectId blockId, Point3d newBasePoint, Transaction tr)
+        {
         }
         
     }
