@@ -154,7 +154,7 @@ namespace dataflow_cs.Business.Commands.Common
                 blockDef.Origin = Point3d.Origin;
 
                 // 获取所有使用该块定义的块参照
-                List<ObjectId> allBlockRefs = GetAllBlockReferences(blockDefId, tr);
+                List<ObjectId> allBlockRefs = UtilsBlock.UtilsGetAllBlockObjectIdsByBlockDefId(blockDefId);
 
                 // 更新所有块参照的位置，使其在图纸中的位置保持不变
                 // 由于我们移动了块定义中的内容，需要相应调整块参照的位置
@@ -193,77 +193,6 @@ namespace dataflow_cs.Business.Commands.Common
             {
                 UtilsCADActive.WriteMessage($"\n修改块基点时发生错误: {ex.Message}");
             }
-        }
-
-        /// <summary>
-        /// 获取指定块定义的所有块参照
-        /// </summary>
-        /// <param name="blockDefId">块定义的ObjectId</param>
-        /// <param name="tr">事务</param>
-        /// <returns>块参照的ObjectId列表</returns>
-        private List<ObjectId> GetAllBlockReferences(ObjectId blockDefId, Transaction tr)
-        {
-            List<ObjectId> blockRefs = new List<ObjectId>();
-            
-            try
-            {
-                Database db = UtilsCADActive.Database;
-                
-                // 获取模型空间
-                BlockTable blockTable = tr.GetObject(db.BlockTableId, OpenMode.ForRead) as BlockTable;
-                BlockTableRecord modelSpace = tr.GetObject(blockTable[BlockTableRecord.ModelSpace], OpenMode.ForRead) as BlockTableRecord;
-                
-                // 遍历模型空间中的所有实体
-                foreach (ObjectId entId in modelSpace)
-                {
-                    if (entId.IsValid && !entId.IsErased)
-                    {
-                        Entity entity = tr.GetObject(entId, OpenMode.ForRead) as Entity;
-                        if (entity is BlockReference)
-                        {
-                            BlockReference bRef = entity as BlockReference;
-                            ObjectId bRefDefId = bRef.IsDynamicBlock ? bRef.DynamicBlockTableRecord : bRef.BlockTableRecord;
-                            
-                            if (bRefDefId == blockDefId)
-                            {
-                                blockRefs.Add(entId);
-                            }
-                        }
-                    }
-                }
-
-                // 检查图纸空间（如果有布局）
-                foreach (ObjectId layoutId in blockTable)
-                {
-                    BlockTableRecord layout = tr.GetObject(layoutId, OpenMode.ForRead) as BlockTableRecord;
-                    if (layout != null && layout.IsLayout && !layout.Name.Equals(BlockTableRecord.ModelSpace, StringComparison.OrdinalIgnoreCase))
-                    {
-                        foreach (ObjectId entId in layout)
-                        {
-                            if (entId.IsValid && !entId.IsErased)
-                            {
-                                Entity entity = tr.GetObject(entId, OpenMode.ForRead) as Entity;
-                                if (entity is BlockReference)
-                                {
-                                    BlockReference bRef = entity as BlockReference;
-                                    ObjectId bRefDefId = bRef.IsDynamicBlock ? bRef.DynamicBlockTableRecord : bRef.BlockTableRecord;
-                                    
-                                    if (bRefDefId == blockDefId)
-                                    {
-                                        blockRefs.Add(entId);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                UtilsCADActive.WriteMessage($"\n获取块参照时发生错误: {ex.Message}");
-            }
-            
-            return blockRefs;
         }
         
     }

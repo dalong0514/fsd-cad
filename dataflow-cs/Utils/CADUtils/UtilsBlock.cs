@@ -473,6 +473,57 @@ namespace dataflow_cs.Utils.CADUtils
         }
 
         /// <summary>
+        /// 通过块定义的objectId获取当前图纸中所有块的ObjectId列表
+        /// </summary>
+        /// <param name="blockDefId">块定义的ObjectId</param>
+        /// <returns>所有块的ObjectId列表</returns>
+        public static List<ObjectId> UtilsGetAllBlockObjectIdsByBlockDefId(ObjectId blockDefId)
+        {
+            List<ObjectId> blockIds = new List<ObjectId>();
+            
+            // 检查输入参数是否有效
+            if (blockDefId == ObjectId.Null || !blockDefId.IsValid || blockDefId.IsErased)
+            {
+                return blockIds;
+            }
+            
+            // 获取当前图纸中所有块的选择集
+            SelectionSet selSet = UtilsSelectionSet.UtilsGetAllBlockSelectionSet();
+            
+            if (selSet != null)
+            {
+                blockIds = selSet.GetObjectIds()
+                    .Where(objectId => {
+                        if (objectId == null || !objectId.IsValid || objectId.IsErased) 
+                            return false;
+                        
+                        try
+                        {
+                            BlockReference blockRef = objectId.GetObject(OpenMode.ForRead) as BlockReference;
+                            if (blockRef == null) 
+                                return false;
+                            
+                            // 获取块参照对应的块定义ID（考虑动态块）
+                            ObjectId currentBlockDefId = blockRef.IsDynamicBlock ? 
+                                blockRef.DynamicBlockTableRecord : 
+                                blockRef.BlockTableRecord;
+                                
+                            // 比较块定义ID
+                            return currentBlockDefId == blockDefId;
+                        }
+                        catch (Exception)
+                        {
+                            // 如果获取块参照时出现异常，忽略该对象
+                            return false;
+                        }
+                    })
+                    .ToList();
+            }
+            
+            return blockIds;
+        }
+
+        /// <summary>
         /// 获取当前图纸中指定名称的所有块的ObjectId列表
         /// </summary>
         /// <param name="blockName">块名称或通配符模式</param>
