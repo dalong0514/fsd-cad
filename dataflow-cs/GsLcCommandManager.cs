@@ -37,6 +37,7 @@ namespace dataflow_cs
                 RegisterInstrumentCommands();
                 RegisterValveCommands();
                 RegisterPipeAndLineCommands();
+                RegisterEquipTagCommands();
                 
                 // 统计信息
                 LogCommandStatistics();
@@ -482,6 +483,51 @@ namespace dataflow_cs
         
         [CommandMethod("DLGsLcInsertValveAutoBottomBlock")]
         public void DLGsLcInsertValveAutoBottomBlock() => ExecuteCommand("DLGsLcInsertValveAutoBottomBlock");
+        
+        #endregion
+
+        #region 设备位号命令 - 注册 + CommandMethod定义
+        
+        /// <summary>
+        /// 注册设备位号命令
+        /// </summary>
+        private static void RegisterEquipTagCommands()
+        {
+            var commands = new ICommandHandler[]
+            {
+                new GsLcInsertEquipTagReactorCommand(),
+                new GsLcInsertEquipTagTankCommand(),
+                new GsLcInsertEquipTagHeaterCommand(),
+                new GsLcInsertEquipTagPumpCommand(),
+                new GsLcInsertEquipTagCentrifugeCommand(),
+                new GsLcInsertEquipTagVacuumCommand(),
+                new GsLcInsertEquipTagCustomEquipCommand(),
+            };
+            
+            RegisterCategoryCommands("设备位号", commands);
+        }
+        
+        // 管道和线路命令的CommandMethod定义
+        [CommandMethod("DLGsLcInsertEquipTagReactor")]
+        public void DLGsLcInsertEquipTagReactor() => ExecuteCommand("DLGsLcInsertEquipTagReactor");
+
+        [CommandMethod("DLGsLcInsertEquipTagTank")]
+        public void DLGsLcInsertEquipTagTank() => ExecuteCommand("DLGsLcInsertEquipTagTank");
+
+        [CommandMethod("DLGsLcInsertEquipTagHeater")]
+        public void DLGsLcInsertEquipTagHeater() => ExecuteCommand("DLGsLcInsertEquipTagHeater");
+
+        [CommandMethod("DLGsLcInsertEquipTagPump")]
+        public void DLGsLcInsertEquipTagPump() => ExecuteCommand("DLGsLcInsertEquipTagPump");
+
+        [CommandMethod("DLGsLcInsertEquipTagCentrifuge")]
+        public void DLGsLcInsertEquipTagCentrifuge() => ExecuteCommand("DLGsLcInsertEquipTagCentrifuge");
+
+        [CommandMethod("DLGsLcInsertEquipTagVacuum")]
+        public void DLGsLcInsertEquipTagVacuum() => ExecuteCommand("DLGsLcInsertEquipTagVacuum");
+
+        [CommandMethod("DLGsLcInsertEquipTagCustomEquip")]
+        public void DLGsLcInsertEquipTagCustomEquip() => ExecuteCommand("DLGsLcInsertEquipTagCustomEquip");
         
         #endregion
         

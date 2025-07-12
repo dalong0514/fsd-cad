@@ -35,6 +35,11 @@ namespace dataflow_cs.Utils.ConstUtils
         /// </summary>
         public const string GsLcLayerNameInstrumentInterLockLine = "0DataFlow-GsLcInstrumentLine";
 
+        /// <summary>
+        /// 设备位号所在图层
+        /// </summary>
+        public const string GsLcLayerNameEquipTag = "0DataFlow-GsLcEquipTag";
+
 
     }
 }

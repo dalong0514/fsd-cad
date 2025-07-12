@@ -1372,4 +1372,75 @@ namespace dataflow_cs.Business.Commands.GsLc
             );
         }
     }
+
+    internal class GsLcInsertEquipTagReactorCommand : CommandHandlerBase
+    {
+        public override string CommandName => "DLGsLcInsertEquipTagReactor";
+
+        protected override bool ExecuteCore(Editor editor, Database database)
+        {
+            return BlockInsertHelper.InsertBlockGeneric(editor, database, ConstBlockName.Reactor, ConstLayerName.GsLcLayerNameEquipTag);
+        }
+    }
+
+    internal class GsLcInsertEquipTagTankCommand : CommandHandlerBase
+    {
+        public override string CommandName => "DLGsLcInsertEquipTagTank";
+
+        protected override bool ExecuteCore(Editor editor, Database database)
+        {
+            return BlockInsertHelper.InsertBlockGeneric(editor, database, ConstBlockName.Tank, ConstLayerName.GsLcLayerNameEquipTag);
+        }
+    }
+
+    internal class GsLcInsertEquipTagHeaterCommand : CommandHandlerBase
+    {
+        public override string CommandName => "DLGsLcInsertEquipTagHeater";
+
+        protected override bool ExecuteCore(Editor editor, Database database)
+        {
+            return BlockInsertHelper.InsertBlockGeneric(editor, database, ConstBlockName.Heater, ConstLayerName.GsLcLayerNameEquipTag);
+        }
+    }
+
+    internal class GsLcInsertEquipTagPumpCommand : CommandHandlerBase
+    {
+        public override string CommandName => "DLGsLcInsertEquipTagPump";
+
+        protected override bool ExecuteCore(Editor editor, Database database)
+        {
+            return BlockInsertHelper.InsertBlockGeneric(editor, database, ConstBlockName.Pump, ConstLayerName.GsLcLayerNameEquipTag);
+        }
+    }
+
+    internal class GsLcInsertEquipTagCentrifugeCommand : CommandHandlerBase
+    {
+        public override string CommandName => "DLGsLcInsertEquipTagCentrifuge";
+
+        protected override bool ExecuteCore(Editor editor, Database database)
+        {
+            return BlockInsertHelper.InsertBlockGeneric(editor, database, ConstBlockName.Centrifuge, ConstLayerName.GsLcLayerNameEquipTag);
+        }
+    }
+
+    internal class GsLcInsertEquipTagVacuumCommand : CommandHandlerBase
+    {
+        public override string CommandName => "DLGsLcInsertEquipTagVacuum";
+
+        protected override bool ExecuteCore(Editor editor, Database database)
+        {
+            return BlockInsertHelper.InsertBlockGeneric(editor, database, ConstBlockName.Vacuum, ConstLayerName.GsLcLayerNameEquipTag);
+        }
+    }
+
+    internal class GsLcInsertEquipTagCustomEquipCommand : CommandHandlerBase
+    {
+        public override string CommandName => "DLGsLcInsertEquipTagCustomEquip";
+
+        protected override bool ExecuteCore(Editor editor, Database database)
+        {
+            return BlockInsertHelper.InsertBlockGeneric(editor, database, ConstBlockName.CustomEquip, ConstLayerName.GsLcLayerNameEquipTag);
+        }
+    }
+
 }
