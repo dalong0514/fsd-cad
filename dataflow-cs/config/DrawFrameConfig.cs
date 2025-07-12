@@ -16,7 +16,7 @@ using System.Text.RegularExpressions;
 
 namespace dataflow_cs.config
 {
-    public class DrawFrameTitanConfig
+    public class DrawFrameConfig
     {
 
         /// <summary>
@@ -24,7 +24,8 @@ namespace dataflow_cs.config
         /// </summary>
         /// <param name="objectId">图签块的ObjectId</param>
         /// <returns>包含图签信息的JSON对象，如果获取失败则返回null</returns>
-        public static JObject GetDrawFrameProjectInfo(ObjectId objectId)
+        /// 天正图纸图签配置
+        public static JObject GetDrawFrameProjectInfoTitan(ObjectId objectId)
         {
             BlockReference br = objectId.GetObject(OpenMode.ForRead) as BlockReference;
             BlockTableRecord btr = br.BlockTableRecord.GetObject(OpenMode.ForRead) as BlockTableRecord;
@@ -87,6 +88,42 @@ namespace dataflow_cs.config
                 root["ct"] = titleBlockInfoDic["ct"];
 
 
+            return root;
+        }
+
+        /// <summary>
+        /// 获取图签块信息并转换为JSON对象
+        /// </summary>
+        /// <param name="objectId">图签块的ObjectId</param>
+        /// <returns>包含图签信息的JSON对象，如果获取失败则返回null</returns>
+        /// 浙江工程图纸图签配置
+        public static JObject GetDrawFrameProjectInfoZJED(ObjectId objectId)
+        {
+            Dictionary<string, string> drawFrameBlockInfoDic = UtilsBlock.UtilsGetAllPropertyDictList(objectId);
+            JObject root = new JObject();
+            if (!drawFrameBlockInfoDic.ContainsKey("图纸编号"))
+                return null;
+            root["data_class"] = "projectinfo";
+            root["drawname"] = drawFrameBlockInfoDic["图名"] + drawFrameBlockInfoDic["图名2"];
+            root["projectname"] = drawFrameBlockInfoDic["项目名称"] + drawFrameBlockInfoDic["项目名称2"];
+            root["monomername"] = drawFrameBlockInfoDic["设计子项"];
+            root["projectmanager"] = "";
+            root["professionalmanager"] = "";
+            root["designer"] = "";
+            root["checker"] = "";
+            root["verifier"] = "";
+            root["approver"] = "";
+            root["scale"] = drawFrameBlockInfoDic["比例"];
+            root["pt"] = "";
+            root["ct"] = "";
+            root["designStage"] = drawFrameBlockInfoDic["设计阶段"];
+            root["professionname"] = drawFrameBlockInfoDic["专业"];
+            root["dwgno"] = drawFrameBlockInfoDic["图纸编号"];
+            root["revision"] = drawFrameBlockInfoDic["版次"];
+            // to do
+            root["projectnum"] = "S23001";
+            root["monomernum"] = "01";
+            // root = JObject.FromObject(drawFrameBlockInfoDic);
             return root;
         }
 

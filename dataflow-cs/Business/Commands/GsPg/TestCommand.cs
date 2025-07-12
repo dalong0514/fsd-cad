@@ -63,7 +63,7 @@ namespace dataflow_cs.Business.Commands.GsPg
                 // string mTextInfoListJson = JsonConvert.SerializeObject(mTextInfoList);
                 // editor.WriteMessage($"\n块的文本信息为: {mTextInfoListJson}");
 
-                JObject jObject = DrawFrameZJEDConfig.GetDrawFrameProjectInfo(objectId);
+                JObject jObject = DrawFrameConfig.GetDrawFrameProjectInfoZJED(objectId);
                 editor.WriteMessage($"\n块的图签信息为: {jObject}");
 
 

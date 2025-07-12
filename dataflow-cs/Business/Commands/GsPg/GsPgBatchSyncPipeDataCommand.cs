@@ -1138,7 +1138,7 @@ namespace dataflow_cs.Business.Commands.GsPg
             string projectNum = string.Empty;
             allGeYuanDrawObjectIds.ForEach(x =>
             {
-                string result = DrawFrameTitanConfig.GetDrawFrameProjectInfo(x).UtilsGetStrValue("projectnum");
+                string result = DrawFrameConfig.GetDrawFrameProjectInfoTitan(x).UtilsGetStrValue("projectnum");
                 if (result != string.Empty)
                 {
                     projectNum = result;
