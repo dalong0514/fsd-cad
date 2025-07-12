@@ -18,6 +18,21 @@ namespace dataflow_cs.config
 {
     public class DrawFrameConfig
     {
+        /// <summary>
+        /// 获取图签块信息并转换为JSON对象
+        /// </summary>
+        /// <param name="objectId">图签块的ObjectId</param>
+        /// <returns>包含图签信息的JSON对象，如果获取失败则返回null</returns>
+        public static JObject GetDrawFrameProjectInfo(ObjectId objectId)
+        {
+            string customerName = BaseConfig.CustomerName;
+            if (customerName == "TITAN")
+                return GetDrawFrameProjectInfoTitan(objectId);
+            else if (customerName == "ZJED")
+                return GetDrawFrameProjectInfoZJED(objectId);
+            else
+                return null;
+        }
 
         /// <summary>
         /// 获取图签块信息并转换为JSON对象
@@ -149,7 +164,6 @@ namespace dataflow_cs.config
             root["monomernum"] = dwgNoInfo[1];
             return true;
         }
-
 
     }
 }
