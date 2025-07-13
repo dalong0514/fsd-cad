@@ -67,8 +67,16 @@ namespace dataflow_cs.Business.Commands.GsLc
 
             // 获得图签块的外包矩形
             Extents3d extents = UtilsBlock.UtilsGetBlockExtents(drawFrameObjectId);
+
+            // 通过外包矩形获得图签块内的所有底部设备位号块的objectId
+            List<ObjectId> allBottomEquipTagObjectIds = UtilsBlock.UtilsGetAllObjectIdsByCrossingWindow(extents).Where(x => UtilsBlock.UtilsGetBlockName(x) == ConstBlockName.GsLcEquipTag).ToList();
+            // 删除所有的底部设备位号块
+            allBottomEquipTagObjectIds.ForEach(x => UtilsCADActive.UtilsDeleteEntity(x));
+
             // 通过外包矩形获得图签块内的所有设备位号块的objectId
             List<ObjectId> allEquipTagObjectIds = UtilsBlock.UtilsGetAllObjectIdsByCrossingWindow(extents).Where(x => ConstBlockName.GsLcEquipmentClassList.Contains(UtilsBlock.UtilsGetBlockName(x))).ToList();
+            // 对allEquipTagObjectIds进行排序，排序逻辑：UtilsBlock.UtilsGetPropertyValueByPropertyName(a,"TAG")
+            allEquipTagObjectIds.Sort((a, b) => UtilsBlock.UtilsGetPropertyValueByPropertyName(a,"TAG").CompareTo(UtilsBlock.UtilsGetPropertyValueByPropertyName(b,"TAG")));
 
             // 获得图签块的块基点
             Point3d basePoint = UtilsBlock.UtilsGetBlockBasePoint(drawFrameObjectId);
