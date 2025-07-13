@@ -16,48 +16,8 @@ using dataflow_cs.Business.Utils;
 
 namespace dataflow_cs.Business.Commands.GsLc
 {
-    internal class GsLcInsertAllBottomEquipTagCommand : CommandHandlerBase
+    internal static class GsLcInsertBottomEquipTagHelper
     {
-        /// <summary>
-        /// 命令名称
-        /// </summary>
-        public override string CommandName => "DLGsLcInsertAllBottomEquipTag";
-
-        /// <summary>
-        /// 执行命令核心逻辑
-        /// </summary>
-        /// <param name="editor">编辑器</param>
-        /// <param name="database">数据库</param>
-        /// <returns>命令执行结果</returns>
-        protected override bool ExecuteCore(Editor editor, Database database)
-        {
-            // 使用拖拽插入方法并获取插入的块ID
-            using (Transaction tr = database.TransactionManager.StartTransaction())
-            {
-                try
-                {
-                    // 检验图纸中是否有设备位号块，没有的话外部导入
-                    ObjectId blockId = UtilsGeometry.UtilsImportBlockFromExternalDwg(ConstFileName.GsLcBlocksPath, ConstBlockName.GsLcEquipTag);
-                    // 导入设备位号块图层
-                    UtilsGeometry.UtilsImportLayerFromExternalDwg(ConstFileName.GsLcBlocksPath, ConstLayerName.GsLcLayerNameEquipTag);
-                    UtilsZoom.UtilsZoomAll(editor);
-
-                    // 获得所有图签的objectId
-                    List<ObjectId> allDrawFramObjectIds = UtilsBlock.UtilsGetAllObjectIdsByBlockName(ConstBlockName.FrameName, false);
-                    allDrawFramObjectIds.ForEach(x => InsertBottomEquipTag(x));
-                    editor.WriteMessage("\n插入设备位号块成功！");
-                    tr.Commit();
-                    return true;
-                }
-                catch (System.Exception ex)
-                {
-                    editor.WriteMessage($"\n发生错误: {ex.Message}");
-                    tr.Abort();
-                    return false;
-                }
-            }
-        }
-
         /// <summary>
         /// 单张图纸底部插入设备位号块
         /// </summary>
@@ -98,6 +58,101 @@ namespace dataflow_cs.Business.Commands.GsLc
                 return lastInsertObjectId;
             }).ToList();
         }  
+    }
+
+
+    internal class GsLcInsertAllBottomEquipTagCommand : CommandHandlerBase
+    {
+        /// <summary>
+        /// 命令名称
+        /// </summary>
+        public override string CommandName => "DLGsLcInsertAllBottomEquipTag";
+
+        /// <summary>
+        /// 执行命令核心逻辑
+        /// </summary>
+        /// <param name="editor">编辑器</param>
+        /// <param name="database">数据库</param>
+        /// <returns>命令执行结果</returns>
+        protected override bool ExecuteCore(Editor editor, Database database)
+        {
+            // 使用拖拽插入方法并获取插入的块ID
+            using (Transaction tr = database.TransactionManager.StartTransaction())
+            {
+                try
+                {
+                    // 检验图纸中是否有设备位号块，没有的话外部导入
+                    ObjectId blockId = UtilsGeometry.UtilsImportBlockFromExternalDwg(ConstFileName.GsLcBlocksPath, ConstBlockName.GsLcEquipTag);
+                    // 导入设备位号块图层
+                    UtilsGeometry.UtilsImportLayerFromExternalDwg(ConstFileName.GsLcBlocksPath, ConstLayerName.GsLcLayerNameEquipTag);
+
+                    // 获得所有图签的objectId
+                    List<ObjectId> allDrawFramObjectIds = UtilsBlock.UtilsGetAllObjectIdsByBlockName(ConstBlockName.FrameName, false);
+
+                    // 缩放所有图框
+                    editor.UtilsZoomObjects(allDrawFramObjectIds);
+                    allDrawFramObjectIds.ForEach(x => GsLcInsertBottomEquipTagHelper.InsertBottomEquipTag(x));
+                    editor.WriteMessage("\n生成设备位号块完成！");
+                    tr.Commit();
+                    return true;
+                }
+                catch (System.Exception ex)
+                {
+                    editor.WriteMessage($"\n发生错误: {ex.Message}");
+                    tr.Abort();
+                    return false;
+                }
+            }
+        }
 
     }
+
+    internal class GsLcInsertBottomEquipTagCommand : CommandHandlerBase
+    {
+        /// <summary>
+        /// 命令名称
+        /// </summary>
+        public override string CommandName => "DLGsLcInsertBottomEquipTag";
+
+        /// <summary>
+        /// 执行命令核心逻辑
+        /// </summary>
+        /// <param name="editor">编辑器</param>
+        /// <param name="database">数据库</param>
+        /// <returns>命令执行结果</returns>
+        protected override bool ExecuteCore(Editor editor, Database database)
+        {
+            // 使用拖拽插入方法并获取插入的块ID
+            using (Transaction tr = database.TransactionManager.StartTransaction())
+            {
+                try
+                {
+                    // 检验图纸中是否有设备位号块，没有的话外部导入
+                    ObjectId blockId = UtilsGeometry.UtilsImportBlockFromExternalDwg(ConstFileName.GsLcBlocksPath, ConstBlockName.GsLcEquipTag);
+                    // 导入设备位号块图层
+                    UtilsGeometry.UtilsImportLayerFromExternalDwg(ConstFileName.GsLcBlocksPath, ConstLayerName.GsLcLayerNameEquipTag);
+
+                    // 提示用户选择图框
+                    UtilsCADActive.Editor.WriteMessage("\n请批量选择图框：");
+                    List<ObjectId> drawFrameObjectIds = UtilsBlock.UtilsGetObjectIdsBySelectByBlockName(ConstBlockName.FrameName, false).ToList();
+
+                    // 缩放所有图框
+                    editor.UtilsZoomObjects(drawFrameObjectIds);
+                    // 生成设备位号块
+                    drawFrameObjectIds.ForEach(x => GsLcInsertBottomEquipTagHelper.InsertBottomEquipTag(x));
+                    editor.WriteMessage("\n生成设备位号块完成！");
+                    tr.Commit();
+                    return true;
+                }
+                catch (System.Exception ex)
+                {
+                    editor.WriteMessage($"\n发生错误: {ex.Message}");
+                    tr.Abort();
+                    return false;
+                }
+            }
+        }
+
+    }
+
 }

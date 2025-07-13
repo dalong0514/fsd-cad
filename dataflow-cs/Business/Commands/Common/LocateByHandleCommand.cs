@@ -100,7 +100,7 @@ namespace dataflow_cs.Business.Commands.Common
                     Extents3d extents = entity.GeometricExtents;
 
                     // 使用UtilsZoom中的ZoomObjects方法进行缩放
-                    editor.ZoomObjects(new ObjectId[] { id });
+                    editor.UtilsZoomObjects(new ObjectId[] { id });
 
                     // 高亮显示该实体
                     editor.SetImpliedSelection(new ObjectId[] { id });

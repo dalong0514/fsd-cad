@@ -132,7 +132,7 @@ namespace dataflow_cs.Utils.CADUtils
         /// </summary>
         /// <param name="ed">编辑器</param>
         /// <param name="ids">实体ID集合</param>
-        public static void ZoomObjects(this Editor ed, IEnumerable<ObjectId> ids)
+        public static void UtilsZoomObjects(this Editor ed, IEnumerable<ObjectId> ids)
         {
             if (ed == null)
                 throw new ArgumentNullException("ed");
