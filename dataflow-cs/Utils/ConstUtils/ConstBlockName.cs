@@ -51,7 +51,7 @@ namespace dataflow_cs.Utils.ConstUtils
             }
             
             // 如果配置文件不存在或读取失败，返回默认值
-            return "GeYuanFrame";
+            return "图框";
         }
 
         /// 工艺流程阀门管架块名汇总
@@ -411,14 +411,18 @@ namespace dataflow_cs.Utils.ConstUtils
             Vacuum,
         };
 
+        ///<summary>
+        ///设备位号
+        ///</summary>summary>
+        public const string GsLcEquipTag = "EquipTag";
 
+        ///<summary>
+        ///管道
+        ///</summary>summary>
         public const string PipeArrowLeft = "PipeArrowLeft";
         public const string PipeArrowRight = "PipeArrowRight";
         public const string PipeArrowUp = "PipeArrowUp";
         public const string PipeArrowDown = "PipeArrowDown";
-        ///<summary>
-        ///管道
-        ///</summary>summary>
         public static List<string> GsLcPipeClassList = new List<string>
         {
             PipeArrowLeft,

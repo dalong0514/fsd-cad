@@ -502,6 +502,7 @@ namespace dataflow_cs
                 new GsLcInsertEquipTagCentrifugeCommand(),
                 new GsLcInsertEquipTagVacuumCommand(),
                 new GsLcInsertEquipTagCustomEquipCommand(),
+                new GsLcInsertAllBottomEquipTagCommand(),
             };
             
             RegisterCategoryCommands("设备位号", commands);
@@ -528,6 +529,9 @@ namespace dataflow_cs
 
         [CommandMethod("DLGsLcInsertEquipTagCustomEquip")]
         public void DLGsLcInsertEquipTagCustomEquip() => ExecuteCommand("DLGsLcInsertEquipTagCustomEquip");
+
+        [CommandMethod("DLGsLcInsertAllBottomEquipTag")]
+        public void DLGsLcInsertAllBottomEquipTag() => ExecuteCommand("DLGsLcInsertAllBottomEquipTag");
         
         #endregion
         
