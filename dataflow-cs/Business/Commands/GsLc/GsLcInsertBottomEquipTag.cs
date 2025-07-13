@@ -80,11 +80,15 @@ namespace dataflow_cs.Business.Commands.GsLc
             // 使用Zip方法同时操作两个列表，类似于Autolisp中的mapcar函数
             allEquipTagObjectIds.Zip(insertPoints, (equipObjectId, insertPos) => 
             {
+                // 获得设备块的属性值
+                Dictionary<string, string> propertyDictList = UtilsBlock.UtilsGetAllPropertyDictList(equipObjectId);
                 // 对每一对元素执行插入操作
                 // 类似于Autolisp中的InsertOneGsLcEquipTag函数
-                return UtilsBlock.UtilsInsertBlock(ConstBlockName.GsLcEquipTag, insertPos, 1, 1, 1, 0, ConstLayerName.GsLcLayerNameEquipTag);
+                ObjectId lastInsertObjectId = UtilsBlock.UtilsInsertBlock(ConstBlockName.GsLcEquipTag, insertPos, 1, 1, 1, 0, ConstLayerName.GsLcLayerNameEquipTag);
+                // 修改刚刚插入的设备位号块的属性值
+                UtilsBlock.UtilsSetPropertyValueByDictData(lastInsertObjectId, propertyDictList);
+                return lastInsertObjectId;
             }).ToList();
-
         }  
 
     }
