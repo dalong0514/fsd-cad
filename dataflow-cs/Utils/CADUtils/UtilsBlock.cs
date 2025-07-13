@@ -196,6 +196,7 @@ namespace dataflow_cs.Utils.CADUtils
         /// 获取块实体的所有属性键值对
         /// </summary>
         /// <param name="objectId">块的ObjectId</param>
+        /// <param name="isKeyCaseSensitive">是否区分大小写</param>
         /// <returns>包含块所有属性的键值对字典</returns>
         public static Dictionary<string, string> UtilsGetAllPropertyDictList(ObjectId objectId, bool isKeyCaseSensitive = true)
         {
@@ -546,6 +547,7 @@ namespace dataflow_cs.Utils.CADUtils
             }
             return blockIds;
         }
+        
         /// <summary>
         /// 获取当前图纸中指定名称的所有块的ObjectId列表
         /// </summary>
@@ -703,6 +705,65 @@ namespace dataflow_cs.Utils.CADUtils
         }
 
         /// <summary>
+        /// 在指定范围内通过交叉窗口选择获取所有块的ObjectId列表
+        /// </summary>
+        /// <param name="extents">选择范围</param>
+        /// <returns>匹配的块ObjectId列表</returns>
+        public static List<ObjectId> UtilsGetAllObjectIdsByCrossingWindow(Extents3d extents)
+        {
+            try
+            {
+                // 任务1: 在AutoCAD中获得块实体对象的选择集
+                SelectionSet selSet = UtilsSelectionSet.UtilsGetAllBlockSelectionSetByCrossingWindow(extents);
+                List<ObjectId> blockIds = new List<ObjectId>();
+
+                if (selSet != null)
+                {
+                    blockIds = selSet.GetObjectIds().ToList();
+                }
+                return blockIds;
+            }
+            catch (Exception ex)
+            {
+                // 记录详细错误信息
+                System.Diagnostics.Debug.WriteLine($"发生错误: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"堆栈跟踪: {ex.StackTrace}");
+                
+                // 重新抛出异常以便上层处理
+                throw new Exception($"选择块时发生错误: {ex.Message}", ex);
+            }
+        }
+
+        /// <summary>
+        /// 通过块的ObjectId获得该块的外包矩形
+        /// </summary>
+        /// <param name="objectId">块的ObjectId</param>
+        /// <returns>块的外包矩形</returns>
+        public static Extents3d UtilsGetBlockExtents(ObjectId objectId)
+        {
+            try
+            {
+                // 获取块参照对象
+                BlockReference blockRef = objectId.GetObject(OpenMode.ForRead) as BlockReference;
+                if (blockRef == null)
+                {
+                    // 如果不是有效的块参照，返回默认的空范围
+                    return new Extents3d();
+                }
+                
+                // 获取块的几何外包矩形
+                Extents3d extents = blockRef.GeometricExtents;
+                return extents;
+            }
+            catch (Exception ex)
+            {
+                // 出现异常时，记录错误并返回默认的空范围
+                UtilsCADActive.WriteMessage($"\n获取块外包矩形时发生错误: {ex.Message}");
+                return new Extents3d();
+            }
+        }
+
+        /// <summary>
         /// 获取块的旋转角度（弧度值）
         /// </summary>
         /// <param name="objectId">块的ObjectId</param>
@@ -768,55 +829,6 @@ namespace dataflow_cs.Utils.CADUtils
             blockRef.ScaleFactors = new Scale3d(xScale, yScale, 1.0);
         }
         
-        /// <summary>
-        /// 获取图框信息
-        /// </summary>
-        /// <returns>图框信息</returns>
-        public static JObject GetDrawInfo()
-        {
-            try
-            {
-                // 获取所有块
-                var blockIds = UtilsBlock.UtilsGetAllBlockObjectIds();
-                if (blockIds == null || blockIds.Count == 0)
-                {
-                    return null;
-                }
-                
-                // 查找图框块
-                foreach (var blockId in blockIds)
-                {
-                    string blockName = UtilsBlock.UtilsGetBlockName(blockId);
-                    if (blockName.Contains("TitleBlock") || blockName.Contains("图框"))
-                    {
-                        // 获取图框属性
-                        var attrs = UtilsBlock.UtilsGetAllPropertyDictList(blockId);
-                        if (attrs != null && attrs.Count > 0)
-                        {
-                            // 创建图框信息对象
-                            JObject drawInfo = new JObject();
-                            drawInfo["blockId"] = blockId.ToString();
-                            drawInfo["blockName"] = blockName;
-                            
-                            // 添加图框属性
-                            foreach (var attr in attrs)
-                            {
-                                drawInfo[attr.Key] = attr.Value;
-                            }
-                            
-                            return drawInfo;
-                        }
-                    }
-                }
-                
-                return null;
-            }
-            catch (Exception ex)
-            {
-                System.Windows.MessageBox.Show($"获取图框信息时发生错误: {ex.Message}", "错误", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
-                return null;
-            }
-        }
 
         /// <summary>
         /// 在当前空间中插入块参照
