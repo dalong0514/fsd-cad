@@ -106,7 +106,7 @@ namespace dataflow_cs.Utils.CADUtils
         /// 缩放到整个图形范围
         /// </summary>
         /// <param name="ed">编辑器</param>
-        public static void Zoom(this Editor ed)
+        public static void UtilsZoomAll(this Editor ed)
         {
             if (ed == null)
                 throw new ArgumentNullException("ed");
