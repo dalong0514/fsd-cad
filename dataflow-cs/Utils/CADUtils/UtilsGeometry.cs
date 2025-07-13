@@ -264,6 +264,72 @@ namespace dataflow_cs.Utils.CADUtils
         }
 
         /// <summary>
+        /// 根据x坐标和y坐标的偏移量，计算出新的坐标
+        /// </summary>
+        /// <param name="point">原始坐标</param>
+        /// <param name="xOffset">x坐标的偏移量</param>
+        /// <param name="yOffset">y坐标的偏移量</param>
+        /// <returns>新的坐标</returns>
+        public static Point3d UtilsGetNewPointByOffset(Point3d point, double xOffset, double yOffset)
+        {
+            return new Point3d(point.X + xOffset, point.Y + yOffset, point.Z);
+        }
+
+        /// <summary>
+        /// 给定一个原始坐标，根据x坐标的偏移量以及数组数量，计算出一组新的坐标数组
+        /// 例如：给定一个原始坐标(1,1)，x坐标的偏移量为1，数组数量为3，则返回一组新的坐标数组[(1,1),(2,1),(3,1)]
+        /// </summary>
+        /// <param name="point">原始坐标</param>
+        /// <param name="xOffset">x坐标的偏移量</param>
+        /// <param name="count">数组数量</param>
+        /// <returns>新的坐标数组</returns>
+        public static List<Point3d> UtilsGetNewPointsByXOffset(Point3d point, double xOffset, int count)
+        {
+            List<Point3d> points = new List<Point3d>();
+            
+            // 循环生成指定数量的坐标点
+            for (int i = 0; i < count; i++)
+            {
+                // 第一个点是原始坐标，后续点的x坐标递增偏移量
+                Point3d newPoint = new Point3d(
+                    point.X + i * xOffset,  // x坐标按偏移量递增
+                    point.Y,                // y坐标保持不变
+                    point.Z                 // z坐标保持不变
+                );
+                points.Add(newPoint);
+            }
+            
+            return points;
+        }
+
+        /// <summary>
+        /// 给定一个原始坐标，根据y坐标的偏移量以及数组数量，计算出一组新的坐标数组
+        /// 例如：给定一个原始坐标(1,1)，y坐标的偏移量为1，数组数量为3，则返回一组新的坐标数组[(1,1),(1,2),(1,3)]
+        /// </summary>
+        /// <param name="point">原始坐标</param>
+        /// <param name="yOffset">y坐标的偏移量</param>
+        /// <param name="count">数组数量</param>
+        /// <returns>新的坐标数组</returns>
+        public static List<Point3d> UtilsGetNewPointsByYOffset(Point3d point, double yOffset, int count)
+        {
+            List<Point3d> points = new List<Point3d>();
+            
+            // 循环生成指定数量的坐标点
+            for (int i = 0; i < count; i++)
+            {
+                // 第一个点是原始坐标，后续点的x坐标递增偏移量
+                Point3d newPoint = new Point3d(
+                    point.X,  // x坐标保持不变
+                    point.Y + i * yOffset,   // y坐标按偏移量递增
+                    point.Z                 // z坐标保持不变
+                );
+                points.Add(newPoint);
+            }
+            
+            return points;
+        }
+
+        /// <summary>
         /// 将指定实体对象前置到绘制顺序的最前面
         /// </summary>
         /// <param name="objectId">要前置的实体对象的ObjectId</param>
