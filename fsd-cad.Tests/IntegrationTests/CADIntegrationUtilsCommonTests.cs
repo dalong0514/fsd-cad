@@ -322,5 +322,216 @@ namespace fsd_cad.Tests.IntegrationTests
             
             return blockId;
         }
+
+        [TestMethod]
+        [TestCategory("CADUtils")]
+        public void UtilsGetNewPointByOffset_PositiveOffset_ReturnsCorrectPoint()
+        {
+            // Arrange
+            Point3d originalPoint = new Point3d(10, 20, 5);
+            double xOffset = 5;
+            double yOffset = 3;
+            Point3d expectedPoint = new Point3d(15, 23, 5);
+
+            // Act
+            Point3d result = UtilsGeometry.UtilsGetNewPointByOffset(originalPoint, xOffset, yOffset);
+
+            // Assert
+            Assert.AreEqual(expectedPoint.X, result.X, 0.001, "X coordinate should be correctly offset");
+            Assert.AreEqual(expectedPoint.Y, result.Y, 0.001, "Y coordinate should be correctly offset");
+            Assert.AreEqual(expectedPoint.Z, result.Z, 0.001, "Z coordinate should remain unchanged");
+        }
+
+        [TestMethod]
+        [TestCategory("CADUtils")]
+        public void UtilsGetNewPointByOffset_NegativeOffset_ReturnsCorrectPoint()
+        {
+            // Arrange
+            Point3d originalPoint = new Point3d(10, 20, 5);
+            double xOffset = -3;
+            double yOffset = -7;
+            Point3d expectedPoint = new Point3d(7, 13, 5);
+
+            // Act
+            Point3d result = UtilsGeometry.UtilsGetNewPointByOffset(originalPoint, xOffset, yOffset);
+
+            // Assert
+            Assert.AreEqual(expectedPoint.X, result.X, 0.001, "X coordinate should be correctly offset");
+            Assert.AreEqual(expectedPoint.Y, result.Y, 0.001, "Y coordinate should be correctly offset");
+            Assert.AreEqual(expectedPoint.Z, result.Z, 0.001, "Z coordinate should remain unchanged");
+        }
+
+        [TestMethod]
+        [TestCategory("CADUtils")]
+        public void UtilsGetNewPointByOffset_ZeroOffset_ReturnsSamePoint()
+        {
+            // Arrange
+            Point3d originalPoint = new Point3d(10, 20, 5);
+            double xOffset = 0;
+            double yOffset = 0;
+
+            // Act
+            Point3d result = UtilsGeometry.UtilsGetNewPointByOffset(originalPoint, xOffset, yOffset);
+
+            // Assert
+            Assert.AreEqual(originalPoint.X, result.X, 0.001, "X coordinate should remain the same");
+            Assert.AreEqual(originalPoint.Y, result.Y, 0.001, "Y coordinate should remain the same");
+            Assert.AreEqual(originalPoint.Z, result.Z, 0.001, "Z coordinate should remain the same");
+        }
+
+        [TestMethod]
+        [TestCategory("CADUtils")]
+        public void UtilsGetNewPointsByXOffset_PositiveOffset_ReturnsCorrectPoints()
+        {
+            // Arrange
+            Point3d originalPoint = new Point3d(0, 0, 0);
+            double xOffset = 2.5;
+            int count = 4;
+            List<Point3d> expectedPoints = new List<Point3d>
+            {
+                new Point3d(0, 0, 0),
+                new Point3d(2.5, 0, 0),
+                new Point3d(5, 0, 0),
+                new Point3d(7.5, 0, 0)
+            };
+
+            // Act
+            List<Point3d> result = UtilsGeometry.UtilsGetNewPointsByXOffset(originalPoint, xOffset, count);
+
+            // Assert
+            Assert.AreEqual(count, result.Count, "Should return exactly count points");
+            for (int i = 0; i < count; i++)
+            {
+                Assert.AreEqual(expectedPoints[i].X, result[i].X, 0.001, $"Point {i} X coordinate should be correct");
+                Assert.AreEqual(expectedPoints[i].Y, result[i].Y, 0.001, $"Point {i} Y coordinate should remain unchanged");
+                Assert.AreEqual(expectedPoints[i].Z, result[i].Z, 0.001, $"Point {i} Z coordinate should remain unchanged");
+            }
+        }
+
+        [TestMethod]
+        [TestCategory("CADUtils")]
+        public void UtilsGetNewPointsByXOffset_NegativeOffset_ReturnsCorrectPoints()
+        {
+            // Arrange
+            Point3d originalPoint = new Point3d(10, 5, 3);
+            double xOffset = -1.5;
+            int count = 3;
+            List<Point3d> expectedPoints = new List<Point3d>
+            {
+                new Point3d(10, 5, 3),
+                new Point3d(8.5, 5, 3),
+                new Point3d(7, 5, 3)
+            };
+
+            // Act
+            List<Point3d> result = UtilsGeometry.UtilsGetNewPointsByXOffset(originalPoint, xOffset, count);
+
+            // Assert
+            Assert.AreEqual(count, result.Count, "Should return exactly count points");
+            for (int i = 0; i < count; i++)
+            {
+                Assert.AreEqual(expectedPoints[i].X, result[i].X, 0.001, $"Point {i} X coordinate should be correct");
+                Assert.AreEqual(expectedPoints[i].Y, result[i].Y, 0.001, $"Point {i} Y coordinate should remain unchanged");
+                Assert.AreEqual(expectedPoints[i].Z, result[i].Z, 0.001, $"Point {i} Z coordinate should remain unchanged");
+            }
+        }
+
+        [TestMethod]
+        [TestCategory("CADUtils")]
+        public void UtilsGetNewPointsByXOffset_SingleCount_ReturnsSinglePoint()
+        {
+            // Arrange
+            Point3d originalPoint = new Point3d(5, 10, 15);
+            double xOffset = 1.0;
+            int count = 1;
+
+            // Act
+            List<Point3d> result = UtilsGeometry.UtilsGetNewPointsByXOffset(originalPoint, xOffset, count);
+
+            // Assert
+            Assert.AreEqual(1, result.Count, "Should return exactly one point");
+            Assert.AreEqual(originalPoint.X, result[0].X, 0.001, "First point should be the original point");
+            Assert.AreEqual(originalPoint.Y, result[0].Y, 0.001, "First point should be the original point");
+            Assert.AreEqual(originalPoint.Z, result[0].Z, 0.001, "First point should be the original point");
+        }
+
+        [TestMethod]
+        [TestCategory("CADUtils")]
+        public void UtilsGetNewPointsByYOffset_PositiveOffset_ReturnsCorrectPoints()
+        {
+            // Arrange
+            Point3d originalPoint = new Point3d(0, 0, 0);
+            double yOffset = 3.0;
+            int count = 3;
+            List<Point3d> expectedPoints = new List<Point3d>
+            {
+                new Point3d(0, 0, 0),
+                new Point3d(0, 3, 0),
+                new Point3d(0, 6, 0)
+            };
+
+            // Act
+            List<Point3d> result = UtilsGeometry.UtilsGetNewPointsByYOffset(originalPoint, yOffset, count);
+
+            // Assert
+            Assert.AreEqual(count, result.Count, "Should return exactly count points");
+            for (int i = 0; i < count; i++)
+            {
+                Assert.AreEqual(expectedPoints[i].X, result[i].X, 0.001, $"Point {i} X coordinate should remain unchanged");
+                Assert.AreEqual(expectedPoints[i].Y, result[i].Y, 0.001, $"Point {i} Y coordinate should be correct");
+                Assert.AreEqual(expectedPoints[i].Z, result[i].Z, 0.001, $"Point {i} Z coordinate should remain unchanged");
+            }
+        }
+
+        [TestMethod]
+        [TestCategory("CADUtils")]
+        public void UtilsGetNewPointsByYOffset_NegativeOffset_ReturnsCorrectPoints()
+        {
+            // Arrange
+            Point3d originalPoint = new Point3d(100, 50, 25);
+            double yOffset = -10.0;
+            int count = 4;
+            List<Point3d> expectedPoints = new List<Point3d>
+            {
+                new Point3d(100, 50, 25),
+                new Point3d(100, 40, 25),
+                new Point3d(100, 30, 25),
+                new Point3d(100, 20, 25)
+            };
+
+            // Act
+            List<Point3d> result = UtilsGeometry.UtilsGetNewPointsByYOffset(originalPoint, yOffset, count);
+
+            // Assert
+            Assert.AreEqual(count, result.Count, "Should return exactly count points");
+            for (int i = 0; i < count; i++)
+            {
+                Assert.AreEqual(expectedPoints[i].X, result[i].X, 0.001, $"Point {i} X coordinate should remain unchanged");
+                Assert.AreEqual(expectedPoints[i].Y, result[i].Y, 0.001, $"Point {i} Y coordinate should be correct");
+                Assert.AreEqual(expectedPoints[i].Z, result[i].Z, 0.001, $"Point {i} Z coordinate should remain unchanged");
+            }
+        }
+
+        [TestMethod]
+        [TestCategory("CADUtils")]
+        public void UtilsGetNewPointsByYOffset_ZeroOffset_ReturnsSamePoints()
+        {
+            // Arrange
+            Point3d originalPoint = new Point3d(7.5, 3.2, 1.1);
+            double yOffset = 0;
+            int count = 3;
+
+            // Act
+            List<Point3d> result = UtilsGeometry.UtilsGetNewPointsByYOffset(originalPoint, yOffset, count);
+
+            // Assert
+            Assert.AreEqual(count, result.Count, "Should return exactly count points");
+            for (int i = 0; i < count; i++)
+            {
+                Assert.AreEqual(originalPoint.X, result[i].X, 0.001, $"Point {i} X coordinate should remain unchanged");
+                Assert.AreEqual(originalPoint.Y, result[i].Y, 0.001, $"Point {i} Y coordinate should remain unchanged");
+                Assert.AreEqual(originalPoint.Z, result[i].Z, 0.001, $"Point {i} Z coordinate should remain unchanged");
+            }
+        }
     }
 } 
