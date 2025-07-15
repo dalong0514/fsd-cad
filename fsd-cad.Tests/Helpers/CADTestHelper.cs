@@ -180,24 +180,29 @@ namespace fsd_cad.Tests.Helpers
                 var testClass = new fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests();
                 
                 // 基础环境测试
+                ed.WriteMessage("\n--- 基础环境测试 ---\n");
                 RunTestMethod(testClass, nameof(fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests.CADEnvironment_VerifyBasicFunctionality), ed);
                 
                 // UtilsGetDraFrameInfoJObjectByXdata相关测试
+                ed.WriteMessage("\n--- UtilsGetDraFrameInfoJObjectByXdata相关测试 ---\n");
                 RunTestMethod(testClass, nameof(fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests.UtilsGetDraFrameInfoJObjectByXdata_WithValidBlockReference_ReturnsValidJObject), ed);
                 RunTestMethod(testClass, nameof(fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests.UtilsGetDraFrameInfoJObjectByXdata_WithTextEntitiesContainingXData_ReturnsCorrectJObject), ed);
                 RunTestMethod(testClass, nameof(fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests.UtilsGetDraFrameInfoJObjectByXdata_WithInvalidObjectId_HandlesGracefully), ed);
                 
                 // 几何工具测试 - UtilsGetNewPointByOffset
+                ed.WriteMessage("\n--- UtilsGetNewPointByOffset 测试 ---\n");
                 RunTestMethod(testClass, nameof(fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests.UtilsGetNewPointByOffset_PositiveOffset_ReturnsCorrectPoint), ed);
                 RunTestMethod(testClass, nameof(fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests.UtilsGetNewPointByOffset_NegativeOffset_ReturnsCorrectPoint), ed);
                 RunTestMethod(testClass, nameof(fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests.UtilsGetNewPointByOffset_ZeroOffset_ReturnsSamePoint), ed);
                 
                 // 几何工具测试 - UtilsGetNewPointsByXOffset
+                ed.WriteMessage("\n--- UtilsGetNewPointsByXOffset 测试 ---\n");
                 RunTestMethod(testClass, nameof(fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests.UtilsGetNewPointsByXOffset_PositiveOffset_ReturnsCorrectPoints), ed);
                 RunTestMethod(testClass, nameof(fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests.UtilsGetNewPointsByXOffset_NegativeOffset_ReturnsCorrectPoints), ed);
                 RunTestMethod(testClass, nameof(fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests.UtilsGetNewPointsByXOffset_SingleCount_ReturnsSinglePoint), ed);
                 
                 // 几何工具测试 - UtilsGetNewPointsByYOffset
+                ed.WriteMessage("\n--- UtilsGetNewPointsByYOffset 测试 ---\n");
                 RunTestMethod(testClass, nameof(fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests.UtilsGetNewPointsByYOffset_PositiveOffset_ReturnsCorrectPoints), ed);
                 RunTestMethod(testClass, nameof(fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests.UtilsGetNewPointsByYOffset_NegativeOffset_ReturnsCorrectPoints), ed);
                 RunTestMethod(testClass, nameof(fsd_cad.Tests.IntegrationTests.CADIntegrationUtilsCommonTests.UtilsGetNewPointsByYOffset_ZeroOffset_ReturnsSamePoints), ed);

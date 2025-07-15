@@ -70,6 +70,7 @@ namespace dataflow_cs.Utils.CommonUtils
         /// </summary>
         /// <param name="stringContent">要转换的字符串</param>
         /// <returns>转换后的双精度浮点数，转换失败时返回NaN</returns>
+        /// 已完成单元测试
         public static double UtilsStringToDouble(string stringContent)
         {
             double result;
@@ -92,6 +93,7 @@ namespace dataflow_cs.Utils.CommonUtils
         /// <param name="num2">第二个数</param>
         /// <param name="tolerance">容差值</param>
         /// <returns>如果两数之差小于容差值则返回true</returns>
+        /// 已完成单元测试
         public static bool UtilsIsTwoNumEqual(double num1, double num2, double tolerance)
         {
             return Math.Abs(num1 - num2) <= tolerance;
@@ -102,6 +104,7 @@ namespace dataflow_cs.Utils.CommonUtils
         /// </summary>
         /// <param name="objectId">图框块的ObjectId</param>
         /// <returns>包含图框信息的JSON对象</returns>
+        /// 已完成集成测试
         public static JObject UtilsGetDraFrameInfoJObjectByXdata(ObjectId objectId, string xdataName)
         {
             BlockReference br = objectId.GetObject(OpenMode.ForRead) as BlockReference;

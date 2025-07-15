@@ -270,6 +270,7 @@ namespace dataflow_cs.Utils.CADUtils
         /// <param name="xOffset">x坐标的偏移量</param>
         /// <param name="yOffset">y坐标的偏移量</param>
         /// <returns>新的坐标</returns>
+        /// 已完成集成测试
         public static Point3d UtilsGetNewPointByOffset(Point3d point, double xOffset, double yOffset)
         {
             return new Point3d(point.X + xOffset, point.Y + yOffset, point.Z);
@@ -283,6 +284,7 @@ namespace dataflow_cs.Utils.CADUtils
         /// <param name="xOffset">x坐标的偏移量</param>
         /// <param name="count">数组数量</param>
         /// <returns>新的坐标数组</returns>
+        /// 已完成集成测试
         public static List<Point3d> UtilsGetNewPointsByXOffset(Point3d point, double xOffset, int count)
         {
             List<Point3d> points = new List<Point3d>();
@@ -310,6 +312,7 @@ namespace dataflow_cs.Utils.CADUtils
         /// <param name="yOffset">y坐标的偏移量</param>
         /// <param name="count">数组数量</param>
         /// <returns>新的坐标数组</returns>
+        /// 已完成集成测试
         public static List<Point3d> UtilsGetNewPointsByYOffset(Point3d point, double yOffset, int count)
         {
             List<Point3d> points = new List<Point3d>();

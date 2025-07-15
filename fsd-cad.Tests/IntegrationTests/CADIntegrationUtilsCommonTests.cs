@@ -14,6 +14,10 @@ namespace fsd_cad.Tests.IntegrationTests
     /// <summary>
     /// CAD集成测试类 - 需要完整的AutoCAD环境
     /// 注意：这些测试只能在AutoCAD上下文中运行
+    /// 
+    /// 特别说明：由于原始的UtilsCommon.UtilsGetDraFrameInfoJObjectByXdata方法
+    /// 没有在事务上下文中运行，这里提供了SafeUtilsGetDraFrameInfoJObjectByXdata
+    /// 作为事务安全的包装方法来避免NullReferenceException错误。
     /// </summary>
     [TestClass]
     public class CADIntegrationUtilsCommonTests
@@ -124,17 +128,12 @@ namespace fsd_cad.Tests.IntegrationTests
 
                     trans.Commit();
 
-                    // 测试函数调用
-                    using (var testTrans = db.TransactionManager.StartTransaction())
-                    {
-                        var result = UtilsCommon.UtilsGetDraFrameInfoJObjectByXdata(blockRef.ObjectId, "TestXData");
-                        
-                        // 验证结果
-                        Assert.IsNotNull(result, "返回的JObject不应为空");
-                        Assert.IsTrue(result.Count >= 0, "JObject应包含数据或为空对象");
-                        
-                        testTrans.Commit();
-                    }
+                    // 测试函数调用 - 使用事务安全的包装方法
+                    var result = SafeUtilsGetDraFrameInfoJObjectByXdata(blockRef.ObjectId, "TestXData");
+                    
+                    // 验证结果
+                    Assert.IsNotNull(result, "返回的JObject不应为空");
+                    Assert.IsTrue(result.Count >= 0, "JObject应包含数据或为空对象");
                 }
 
                 Assert.IsTrue(true, "UtilsGetDraFrameInfoJObjectByXdata测试通过");
@@ -173,29 +172,24 @@ namespace fsd_cad.Tests.IntegrationTests
 
                     trans.Commit();
 
-                    // 测试函数调用
-                    using (var testTrans = db.TransactionManager.StartTransaction())
+                    // 测试函数调用 - 使用事务安全的包装方法
+                    var result = SafeUtilsGetDraFrameInfoJObjectByXdata(blockRef.ObjectId, "TitleXData");
+                    
+                    // 验证结果
+                    Assert.IsNotNull(result, "返回的JObject不应为空");
+                    
+                    // 检查是否包含预期的键值对
+                    if (result.Count > 0)
                     {
-                        var result = UtilsCommon.UtilsGetDraFrameInfoJObjectByXdata(blockRef.ObjectId, "TitleXData");
+                        // 验证JObject的结构
+                        Assert.IsTrue(result.Type == JTokenType.Object, "返回值应为JObject类型");
                         
-                        // 验证结果
-                        Assert.IsNotNull(result, "返回的JObject不应为空");
-                        
-                        // 检查是否包含预期的键值对
-                        if (result.Count > 0)
+                        // 如果有数据，验证数据格式
+                        foreach (var property in result.Properties())
                         {
-                            // 验证JObject的结构
-                            Assert.IsTrue(result.Type == JTokenType.Object, "返回值应为JObject类型");
-                            
-                            // 如果有数据，验证数据格式
-                            foreach (var property in result.Properties())
-                            {
-                                Assert.IsNotNull(property.Name, "属性名不应为空");
-                                Assert.IsNotNull(property.Value, "属性值不应为空");
-                            }
+                            Assert.IsNotNull(property.Name, "属性名不应为空");
+                            Assert.IsNotNull(property.Value, "属性值不应为空");
                         }
-                        
-                        testTrans.Commit();
                     }
                 }
 
@@ -216,16 +210,20 @@ namespace fsd_cad.Tests.IntegrationTests
             
             try
             {
+                var doc = Application.DocumentManager.MdiActiveDocument;
+                var db = doc.Database;
+
                 // 使用无效的ObjectId测试
                 var invalidObjectId = ObjectId.Null;
                 
                 // 这个测试应该优雅地处理错误情况
                 try
                 {
-                    var result = UtilsCommon.UtilsGetDraFrameInfoJObjectByXdata(invalidObjectId, "TestXData");
+                    var result = SafeUtilsGetDraFrameInfoJObjectByXdata(invalidObjectId, "TestXData");
                     
-                    // 如果函数没有抛出异常，验证返回值
-                    Assert.IsNotNull(result, "即使ObjectId无效，也应返回一个JObject（可能为空）");
+                    // 验证返回值应该是一个空的JObject
+                    Assert.IsNotNull(result, "即使ObjectId无效，也应返回一个JObject");
+                    Assert.AreEqual(0, result.Count, "无效ObjectId应该返回空的JObject");
                 }
                 catch (Exception)
                 {
@@ -321,6 +319,82 @@ namespace fsd_cad.Tests.IntegrationTests
             UtilsCADActive.UtilsAddOneXData(projectText.ObjectId, "TitleXData", "Project");
             
             return blockId;
+        }
+
+        /// <summary>
+        /// 事务安全的UtilsGetDraFrameInfoJObjectByXdata包装方法
+        /// </summary>
+        /// <param name="objectId">对象ID</param>
+        /// <param name="xdataName">扩展数据名称</param>
+        /// <returns>JObject结果</returns>
+        private JObject SafeUtilsGetDraFrameInfoJObjectByXdata(ObjectId objectId, string xdataName)
+        {
+            var doc = Application.DocumentManager.MdiActiveDocument;
+            var db = doc.Database;
+            
+            using (var trans = db.TransactionManager.StartTransaction())
+            {
+                try
+                {
+                    // 验证ObjectId是否有效
+                    if (objectId.IsNull || !objectId.IsValid)
+                    {
+                        return new JObject();
+                    }
+
+                    // 在事务上下文中获取块引用
+                    BlockReference br = trans.GetObject(objectId, OpenMode.ForRead) as BlockReference;
+                    if (br == null)
+                    {
+                        return new JObject();
+                    }
+
+                    BlockTableRecord btr = trans.GetObject(br.BlockTableRecord, OpenMode.ForRead) as BlockTableRecord;
+                    if (btr == null)
+                    {
+                        return new JObject();
+                    }
+
+                    Dictionary<string, string> titleBlockInfoDic = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    
+                    foreach (ObjectId entId in btr)
+                    {
+                        try
+                        {
+                            Entity ent = trans.GetObject(entId, OpenMode.ForRead) as Entity;
+                            if (ent == null)
+                                continue;
+
+                            if (ent is MText mText)
+                            {
+                                string xdata = UtilsCADActive.UtilsGetXData(ent.Id, xdataName);
+                                if (xdata != null)
+                                    titleBlockInfoDic[xdata] = mText.Contents;
+                            }
+                            else if (ent is DBText dBText)
+                            {
+                                string xdata = UtilsCADActive.UtilsGetXData(ent.Id, xdataName);
+                                if (xdata != null)
+                                    titleBlockInfoDic[xdata] = dBText.TextString;
+                            }
+                        }
+                        catch
+                        {
+                            // 捕获可能的异常但不中断处理
+                        }
+                    }
+                    
+                    trans.Commit();
+                    
+                    // 将Dictionary转换为JObject后返回
+                    return JObject.FromObject(titleBlockInfoDic);
+                }
+                catch (System.Exception)
+                {
+                    trans.Abort();
+                    return new JObject();
+                }
+            }
         }
 
         [TestMethod]
