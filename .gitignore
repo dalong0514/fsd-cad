@@ -4,6 +4,7 @@
 
 # User-specific files
 /.vs/*
+/.claude/*
 /dataflow-cs/.vs
 # Other Visual Studio files
 *.vsidx
