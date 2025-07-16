@@ -215,6 +215,8 @@ namespace dataflow_cs.Business.Commands.GsPg
                 .ForEach(x =>
                 {
                     UtilsBlock.UtilsSetPropertyValueByDictData(x, pipeData);
+                    // 重置管道箭头辅助块的图层
+                    UtilsGeometry.UtilsSetEntityLayer(x, ConstLayerName.GsLcLayerNamePipeArrowAssist);
                     // key logic: the other pipelines elevation should be based on the current auxiliary arrow block elevation
                     UtilsCADActive.UtilsAddOneXData(pipeLineObjectId, "pipeElevation", UtilsBlock.UtilsGetPropertyValueByPropertyName(x, "elevation"));
                 });

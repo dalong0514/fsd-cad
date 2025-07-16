@@ -796,6 +796,7 @@ namespace dataflow_cs.Utils.CADUtils
         /// </summary>
         /// <param name="entityId">实体ID</param>
         /// <param name="layerName">图层名称</param>
+        /// <param name="tr">事务</param>
         public static void UtilsSetEntityLayer(ObjectId entityId, string layerName, Transaction tr)
         {
             // 获取实体
@@ -803,5 +804,21 @@ namespace dataflow_cs.Utils.CADUtils
             // 设置图层
             entity.Layer = layerName;
         }
+
+        /// <summary>
+        /// 设置实体的图层
+        /// </summary>
+        /// <param name="entityId">实体ID</param>
+        /// <param name="layerName">图层名称</param>
+        public static void UtilsSetEntityLayer(ObjectId entityId, string layerName)
+        {
+            // 获取当前数据库
+            Database db = UtilsCADActive.Database;
+            // 获取当前事务
+            Transaction tr = db.TransactionManager.TopTransaction;
+            UtilsSetEntityLayer(entityId, layerName, tr);
+        }
+
+
     }
 } 

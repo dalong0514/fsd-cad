@@ -7,6 +7,7 @@ namespace dataflow_cs.Utils.ConstUtils
 {
     internal class ConstLayerName
     {
+        #region 工艺流程图层
         /// <summary>
         /// 工艺流程阀门块所在图层
         /// </summary>
@@ -39,7 +40,19 @@ namespace dataflow_cs.Utils.ConstUtils
         /// 设备位号所在图层
         /// </summary>
         public const string GsLcLayerNameEquipTag = "0DataFlow-GsLcEquipTag";
+        #endregion
 
+
+        #region 二维配管图图层
+        /// <summary>
+        /// 管道箭头辅助块所在图层
+        /// </summary>
+        public const string GsLcLayerNamePipeArrowAssist = "0DataFlow-GsPgPipeNumComment";
+
+        /// <summary>
+        /// 管道箭头辅助块所在图层
+        /// </summary>  
+        #endregion
 
     }
 }
