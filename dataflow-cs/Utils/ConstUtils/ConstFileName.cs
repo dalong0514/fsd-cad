@@ -25,7 +25,7 @@ namespace dataflow_cs.Utils.ConstUtils
         /// <summary>
         /// 配置文件路径
         /// </summary>
-        public static string ConfigFilePath = Path.Combine(AssemblyParentParentDirectory, "SystemConfig.json");
+        public static string ConfigFilePath = Path.Combine(AssemblyParentDirectory, "SystemConfig.json");
         // public const string ConfigFilePath = @"D:\fsd-cad\SystemConfig.json";
 
         /// <summary>
