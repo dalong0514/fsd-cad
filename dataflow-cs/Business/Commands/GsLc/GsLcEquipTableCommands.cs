@@ -1,0 +1,376 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.EditorInput;
+using dataflow_cs.Core.Services;
+using dataflow_cs.Presentation.Views.Windows;
+using Autodesk.AutoCAD.Geometry;
+using Autodesk.AutoCAD.Runtime;
+using dataflow_cs.Utils.CADUtils;
+using dataflow_cs.Utils.JigUtils;
+using dataflow_cs.Utils.ConstUtils;
+using Newtonsoft.Json.Linq;
+using dataflow_cs.Business.Utils;
+
+namespace dataflow_cs.Business.Commands.GsLc
+{
+    /// <summary>
+    /// 插入设备表格命令
+    /// </summary>
+    internal class GsLcInsertEquipTableCommand : CommandHandlerBase
+    {
+        /// <summary>
+        /// 命令名称
+        /// </summary>
+        public override string CommandName => "DLGsLcInsertEquipTable";
+
+        /// <summary>
+        /// 执行命令核心逻辑
+        /// </summary>
+        /// <param name="editor">编辑器</param>
+        /// <param name="database">数据库</param>
+        /// <returns>命令执行结果</returns>
+        protected override bool ExecuteCore(Editor editor, Database database)
+        {
+            using (Transaction tr = database.TransactionManager.StartTransaction())
+            {
+                try
+                {
+                    // 提示用户选择插入点
+                    PromptPointOptions ppo = new PromptPointOptions("\n请选择设备表格插入点: ");
+                    PromptPointResult ppr = editor.GetPoint(ppo);
+                    
+                    if (ppr.Status != PromptStatus.OK)
+                    {
+                        return false;
+                    }
+
+                    Point3d insertPoint = ppr.Value;
+                    
+                    // 检验图纸中是否有设备表格块，没有的话外部导入
+                    ObjectId blockId = UtilsGeometry.UtilsImportBlockFromExternalDwg(ConstFileName.FSDGsLcBlocksPath, ConstBlockName.ZJEDGsLcEquipTable);
+                    // 导入设备表格图层
+                    // UtilsGeometry.UtilsImportLayerFromExternalDwg(ConstFileName.GsLcBlocksPath, ConstLayerName.GsLcLayerNameEquipTable);
+
+                    // 插入设备表格块
+                    ObjectId tableBlockId = UtilsBlock.UtilsInsertBlock(ConstBlockName.ZJEDGsLcEquipTable, insertPoint, 1, 1, 1, 0, "0");
+                    
+                    editor.WriteMessage("\n设备表格插入完成！");
+                    tr.Commit();
+                    return true;
+                }
+                catch (System.Exception ex)
+                {
+                    editor.WriteMessage($"\n发生错误: {ex.Message}");
+                    tr.Abort();
+                    return false;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// 更新设备表格命令
+    /// </summary>
+    internal class GsLcUpdateEquipTableCommand : CommandHandlerBase
+    {
+        /// <summary>
+        /// 命令名称
+        /// </summary>
+        public override string CommandName => "DLGsLcUpdateEquipTable";
+
+        /// <summary>
+        /// 执行命令核心逻辑
+        /// </summary>
+        /// <param name="editor">编辑器</param>
+        /// <param name="database">数据库</param>
+        /// <returns>命令执行结果</returns>
+        protected override bool ExecuteCore(Editor editor, Database database)
+        {
+            using (Transaction tr = database.TransactionManager.StartTransaction())
+            {
+                try
+                {
+                    // 获取所有设备表格块
+                    List<ObjectId> tableObjectIds = UtilsBlock.UtilsGetAllObjectIdsByBlockName(ConstBlockName.ZJEDGsLcEquipTable, false);
+                    
+                    if (tableObjectIds.Count == 0)
+                    {
+                        editor.WriteMessage("\n未找到设备表格，请先插入设备表格！");
+                        return false;
+                    }
+
+                    // 获取所有设备块
+                    List<ObjectId> equipObjectIds = UtilsBlock.UtilsGetAllObjectIdsByBlockNameList(ConstBlockName.GsLcEquipmentClassList, false);
+                    
+                    // 更新每个设备表格
+                    foreach (ObjectId tableId in tableObjectIds)
+                    {
+                        UpdateEquipTableData(tableId, equipObjectIds);
+                    }
+                    
+                    editor.WriteMessage($"\n设备表格更新完成！共更新了 {tableObjectIds.Count} 个表格");
+                    tr.Commit();
+                    return true;
+                }
+                catch (System.Exception ex)
+                {
+                    editor.WriteMessage($"\n发生错误: {ex.Message}");
+                    tr.Abort();
+                    return false;
+                }
+            }
+        }
+
+        /// <summary>
+        /// 更新设备表格数据
+        /// </summary>
+        /// <param name="tableId">表格块ID</param>
+        /// <param name="equipObjectIds">设备块ID列表</param>
+        private void UpdateEquipTableData(ObjectId tableId, List<ObjectId> equipObjectIds)
+        {
+            // 收集设备信息
+            var equipData = equipObjectIds.Select(equipId => new
+            {
+                Tag = UtilsBlock.UtilsGetPropertyValueByPropertyName(equipId, "TAG"),
+                Name = UtilsBlock.UtilsGetPropertyValueByPropertyName(equipId, "NAME"),
+                Model = UtilsBlock.UtilsGetPropertyValueByPropertyName(equipId, "MODEL"),
+                Spec = UtilsBlock.UtilsGetPropertyValueByPropertyName(equipId, "SPEC")
+            }).OrderBy(x => x.Tag).ToList();
+
+            // 更新表格属性
+            var propertyDict = new Dictionary<string, string>
+            {
+                ["EQUIP_COUNT"] = equipData.Count.ToString(),
+                ["UPDATE_TIME"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+            };
+
+            // 设置表格属性
+            UtilsBlock.UtilsSetPropertyValueByDictData(tableId, propertyDict);
+        }
+    }
+
+    /// <summary>
+    /// 导出设备表格命令
+    /// </summary>
+    internal class GsLcExportEquipTableCommand : CommandHandlerBase
+    {
+        /// <summary>
+        /// 命令名称
+        /// </summary>
+        public override string CommandName => "DLGsLcExportEquipTable";
+
+        /// <summary>
+        /// 执行命令核心逻辑
+        /// </summary>
+        /// <param name="editor">编辑器</param>
+        /// <param name="database">数据库</param>
+        /// <returns>命令执行结果</returns>
+        protected override bool ExecuteCore(Editor editor, Database database)
+        {
+            using (Transaction tr = database.TransactionManager.StartTransaction())
+            {
+                try
+                {
+                    // 获取所有设备块
+                    List<ObjectId> equipObjectIds = UtilsBlock.UtilsGetAllObjectIdsByBlockNameList(ConstBlockName.GsLcEquipmentClassList, false);
+                    
+                    if (equipObjectIds.Count == 0)
+                    {
+                        editor.WriteMessage("\n未找到设备块，无法导出！");
+                        return false;
+                    }
+
+                    // 收集设备数据
+                    var equipDataList = equipObjectIds.Select(equipId => new
+                    {
+                        位号 = UtilsBlock.UtilsGetPropertyValueByPropertyName(equipId, "TAG"),
+                        名称 = UtilsBlock.UtilsGetPropertyValueByPropertyName(equipId, "NAME"),
+                        型号 = UtilsBlock.UtilsGetPropertyValueByPropertyName(equipId, "MODEL"),
+                        规格 = UtilsBlock.UtilsGetPropertyValueByPropertyName(equipId, "SPEC"),
+                        材质 = UtilsBlock.UtilsGetPropertyValueByPropertyName(equipId, "MATERIAL"),
+                        备注 = UtilsBlock.UtilsGetPropertyValueByPropertyName(equipId, "REMARK")
+                    }).OrderBy(x => x.位号).ToList();
+
+                    // 导出到临时JSON文件
+                    string exportPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"设备表格_{DateTime.Now:yyyyMMdd_HHmmss}.json");
+                    string jsonContent = Newtonsoft.Json.JsonConvert.SerializeObject(equipDataList, Newtonsoft.Json.Formatting.Indented);
+                    System.IO.File.WriteAllText(exportPath, jsonContent, Encoding.UTF8);
+
+                    editor.WriteMessage($"\n设备表格导出完成！共导出 {equipDataList.Count} 条设备数据");
+                    editor.WriteMessage($"\n导出文件路径: {exportPath}");
+                    
+                    tr.Commit();
+                    return true;
+                }
+                catch (System.Exception ex)
+                {
+                    editor.WriteMessage($"\n发生错误: {ex.Message}");
+                    tr.Abort();
+                    return false;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// 生成设备表格报表命令
+    /// </summary>
+    internal class GsLcGenerateEquipTableReportCommand : CommandHandlerBase
+    {
+        /// <summary>
+        /// 命令名称
+        /// </summary>
+        public override string CommandName => "DLGsLcGenerateEquipTableReport";
+
+        /// <summary>
+        /// 执行命令核心逻辑
+        /// </summary>
+        /// <param name="editor">编辑器</param>
+        /// <param name="database">数据库</param>
+        /// <returns>命令执行结果</returns>
+        protected override bool ExecuteCore(Editor editor, Database database)
+        {
+            using (Transaction tr = database.TransactionManager.StartTransaction())
+            {
+                try
+                {
+                    // 提示用户选择插入点
+                    PromptPointOptions ppo = new PromptPointOptions("\n请选择设备表格报表插入点: ");
+                    PromptPointResult ppr = editor.GetPoint(ppo);
+                    
+                    if (ppr.Status != PromptStatus.OK)
+                    {
+                        return false;
+                    }
+
+                    Point3d insertPoint = ppr.Value;
+
+                    // 获取所有设备块
+                    List<ObjectId> equipObjectIds = UtilsBlock.UtilsGetAllObjectIdsByBlockNameList(ConstBlockName.GsLcEquipmentClassList, false);
+                    
+                    if (equipObjectIds.Count == 0)
+                    {
+                        editor.WriteMessage("\n未找到设备块，无法生成报表！");
+                        return false;
+                    }
+
+                    // 统计设备类型
+                    var equipTypeStats = equipObjectIds.GroupBy(equipId => UtilsBlock.UtilsGetBlockName(equipId))
+                                                      .Select(g => new { Type = g.Key, Count = g.Count() })
+                                                      .OrderBy(x => x.Type)
+                                                      .ToList();
+
+                    // 创建报表文本
+                    StringBuilder reportText = new StringBuilder();
+                    reportText.AppendLine("设备统计报表");
+                    reportText.AppendLine("=" + new string('=', 30));
+                    reportText.AppendLine($"生成时间: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+                    reportText.AppendLine($"设备总数: {equipObjectIds.Count}");
+                    reportText.AppendLine();
+                    reportText.AppendLine("设备类型统计:");
+                    
+                    foreach (var stat in equipTypeStats)
+                    {
+                        reportText.AppendLine($"  {stat.Type}: {stat.Count} 台");
+                    }
+
+                    // 在图纸上插入文本
+                    using (BlockTable bt = tr.GetObject(database.BlockTableId, OpenMode.ForRead) as BlockTable)
+                    using (BlockTableRecord btr = tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite) as BlockTableRecord)
+                    {
+                        DBText text = new DBText();
+                        text.TextString = reportText.ToString();
+                        text.Position = insertPoint;
+                        text.Height = 3.0;
+                        text.WidthFactor = 0.8;
+                        
+                        btr.AppendEntity(text);
+                        tr.AddNewlyCreatedDBObject(text, true);
+                    }
+
+                    editor.WriteMessage("\n设备表格报表生成完成！");
+                    tr.Commit();
+                    return true;
+                }
+                catch (System.Exception ex)
+                {
+                    editor.WriteMessage($"\n发生错误: {ex.Message}");
+                    tr.Abort();
+                    return false;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// 设备表格属性编辑命令
+    /// </summary>
+    internal class GsLcEditEquipTablePropertiesCommand : CommandHandlerBase
+    {
+        /// <summary>
+        /// 命令名称
+        /// </summary>
+        public override string CommandName => "DLGsLcEditEquipTableProperties";
+
+        /// <summary>
+        /// 执行命令核心逻辑
+        /// </summary>
+        /// <param name="editor">编辑器</param>
+        /// <param name="database">数据库</param>
+        /// <returns>命令执行结果</returns>
+        protected override bool ExecuteCore(Editor editor, Database database)
+        {
+            using (Transaction tr = database.TransactionManager.StartTransaction())
+            {
+                try
+                {
+                    // 提示用户选择设备表格
+                    editor.WriteMessage("\n请选择要编辑的设备表格：");
+                    PromptEntityOptions peo = new PromptEntityOptions("\n选择设备表格: ");
+                    peo.SetRejectMessage("\n请选择有效的设备表格块！");
+                    peo.AddAllowedClass(typeof(BlockReference), true);
+                    
+                    PromptEntityResult per = editor.GetEntity(peo);
+                    if (per.Status != PromptStatus.OK)
+                    {
+                        return false;
+                    }
+
+                    ObjectId tableId = per.ObjectId;
+                    string blockName = UtilsBlock.UtilsGetBlockName(tableId);
+                    
+                    if (blockName != ConstBlockName.ZJEDGsLcEquipTable)
+                    {
+                        editor.WriteMessage("\n所选对象不是设备表格块！");
+                        return false;
+                    }
+
+                    // 获取当前属性值
+                    Dictionary<string, string> currentProperties = UtilsBlock.UtilsGetAllPropertyDictList(tableId);
+                    
+                    // 显示当前属性
+                    editor.WriteMessage("\n当前设备表格属性:");
+                    foreach (var prop in currentProperties)
+                    {
+                        editor.WriteMessage($"\n  {prop.Key}: {prop.Value}");
+                    }
+
+                    // 这里可以扩展为打开属性编辑对话框
+                    editor.WriteMessage("\n设备表格属性显示完成！");
+                    
+                    tr.Commit();
+                    return true;
+                }
+                catch (System.Exception ex)
+                {
+                    editor.WriteMessage($"\n发生错误: {ex.Message}");
+                    tr.Abort();
+                    return false;
+                }
+            }
+        }
+    }
+}

@@ -38,6 +38,7 @@ namespace dataflow_cs
                 RegisterValveCommands();
                 RegisterPipeAndLineCommands();
                 RegisterEquipTagCommands();
+                RegisterEquipTableCommands();
                 
                 // 统计信息
                 LogCommandStatistics();
@@ -536,6 +537,43 @@ namespace dataflow_cs
 
         [CommandMethod("DLGsLcInsertBottomEquipTag")]
         public void DLGsLcInsertBottomEquipTag() => ExecuteCommand("DLGsLcInsertBottomEquipTag");
+        
+        #endregion
+
+        #region 设备表格命令 - 注册 + CommandMethod定义
+        
+        /// <summary>
+        /// 注册设备表格命令
+        /// </summary>
+        private static void RegisterEquipTableCommands()
+        {
+            var commands = new ICommandHandler[]
+            {
+                new GsLcInsertEquipTableCommand(),
+                new GsLcUpdateEquipTableCommand(),
+                new GsLcExportEquipTableCommand(),
+                new GsLcGenerateEquipTableReportCommand(),
+                new GsLcEditEquipTablePropertiesCommand()
+            };
+            
+            RegisterCategoryCommands("设备表格", commands);
+        }
+        
+        // 设备表格命令的CommandMethod定义
+        [CommandMethod("DLGsLcInsertEquipTable")]
+        public void DLGsLcInsertEquipTable() => ExecuteCommand("DLGsLcInsertEquipTable");
+
+        [CommandMethod("DLGsLcUpdateEquipTable")]
+        public void DLGsLcUpdateEquipTable() => ExecuteCommand("DLGsLcUpdateEquipTable");
+
+        [CommandMethod("DLGsLcExportEquipTable")]
+        public void DLGsLcExportEquipTable() => ExecuteCommand("DLGsLcExportEquipTable");
+
+        [CommandMethod("DLGsLcGenerateEquipTableReport")]
+        public void DLGsLcGenerateEquipTableReport() => ExecuteCommand("DLGsLcGenerateEquipTableReport");
+
+        [CommandMethod("DLGsLcEditEquipTableProperties")]
+        public void DLGsLcEditEquipTableProperties() => ExecuteCommand("DLGsLcEditEquipTableProperties");
         
         #endregion
         

@@ -32,6 +32,7 @@ namespace dataflow_cs.Utils.ConstUtils
         /// 工艺数据流组件块文件路径
         /// </summary>
         public static string GsLcBlocksPath = Path.Combine(AssemblyParentDirectory, "allBlocks", "GsLcBlocks.dwg");
+        public static string FSDGsLcBlocksPath = Path.Combine(AssemblyParentDirectory, "allBlocks", "fsd-GsLcBlocks.dwg");
         // public const string GsLcBlocksPath = @"D:\fsd-cad\allBlocks\src\GsLcBlocks.dwg";
 
 

@@ -88,6 +88,7 @@
     <Compile Include="Business\Commands\GsLc\GsLcDrawGraphCommand.cs" />
     <Compile Include="Business\Commands\GsLc\GsLcInsertBottomEquipTag.cs" />
     <Compile Include="Business\Commands\GsLc\GsLcInsertElementBlockCommand.cs" />
+    <Compile Include="Business\Commands\GsLc\GsLcEquipTableCommands.cs" />
     <Compile Include="Business\Services\GsMenuConfigService.cs" />
     <Compile Include="Business\Utils\GsUtils.cs" />
     <Compile Include="config\BaseConfig.cs" />

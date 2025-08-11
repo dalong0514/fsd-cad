@@ -40,6 +40,11 @@ namespace dataflow_cs.Utils.ConstUtils
         /// 设备位号所在图层
         /// </summary>
         public const string GsLcLayerNameEquipTag = "0DataFlow-GsLcEquipTag";
+
+        /// <summary>
+        /// 设备表格所在图层
+        /// </summary>
+        public const string GsLcLayerNameEquipTable = "0DataFlow-GsLcEquipTable";
         #endregion
 
 

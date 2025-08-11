@@ -417,6 +417,11 @@ namespace dataflow_cs.Utils.ConstUtils
         public const string GsLcEquipTag = "EquipTag";
 
         ///<summary>
+        ///设备表格
+        ///</summary>summary>
+        public const string ZJEDGsLcEquipTable = "设备一览表_LZ_2";
+
+        ///<summary>
         ///管道
         ///</summary>summary>
         public const string PipeArrowLeft = "PipeArrowLeft";
