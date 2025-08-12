@@ -146,6 +146,7 @@
     <Compile Include="Utils\JigUtils\InsertBlockJig.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="Data\" />
     <Folder Include="icons\" />
     <Folder Include="Lisp\" />
     <Folder Include="Resources\" />

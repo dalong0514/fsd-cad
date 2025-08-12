@@ -54,9 +54,8 @@ namespace dataflow_cs.Business.Commands.GsLc
                     // 导入设备表格图层
                     // UtilsGeometry.UtilsImportLayerFromExternalDwg(ConstFileName.GsLcBlocksPath, ConstLayerName.GsLcLayerNameEquipTable);
 
-                    // 插入设备表格块
-                    ObjectId tableBlockId = UtilsBlock.UtilsInsertBlock(ConstBlockName.ZJEDGsLcEquipTable, insertPoint, 1, 1, 1, 0, "0");
-                    
+                    GsLcGenerateEquipTable(insertPoint);
+
                     editor.WriteMessage("\n设备表格插入完成！");
                     tr.Commit();
                     return true;
@@ -69,7 +68,19 @@ namespace dataflow_cs.Business.Commands.GsLc
                 }
             }
         }
+
+        /// <summary>
+        /// 生成设备一览表
+        /// </summary>
+        public static void GsLcGenerateEquipTable(Point3d insertPoint)
+        {
+            // 插入设备表格块
+            ObjectId tableBlockId = UtilsBlock.UtilsInsertBlock(ConstBlockName.ZJEDGsLcEquipTable, insertPoint, 1, 1, 1, 0, "0");
+            
+        }
+
     }
+
 
     /// <summary>
     /// 更新设备表格命令
