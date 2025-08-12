@@ -128,6 +128,7 @@
     <Compile Include="Utils\CommonUtils\UtilsJson.cs" />
     <Compile Include="Utils\CADUtils\UtilsPolyline.cs" />
     <Compile Include="Utils\CADUtils\UtilsSelectionSet.cs" />
+    <Compile Include="Utils\CADUtils\UtilsText.cs" />
     <Compile Include="Utils\CommonUtils\UtilsWeb.cs" />
     <Compile Include="Utils\CADUtils\UtilsZoom.cs" />
     <Compile Include="Utils\ConstUtils\ConstBlockName.cs" />

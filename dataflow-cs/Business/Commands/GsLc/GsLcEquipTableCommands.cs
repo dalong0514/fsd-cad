@@ -76,7 +76,7 @@ namespace dataflow_cs.Business.Commands.GsLc
         {
             // 插入设备表格块
             ObjectId tableBlockId = UtilsBlock.UtilsInsertBlock(ConstBlockName.ZJEDGsLcEquipTable, insertPoint, 1, 1, 1, 0, "0");
-            
+            UtilsText.UtilsCreateDBText("设备一览表", insertPoint, 2.5, 0, "0", "0", 1, null);
         }
 
     }
