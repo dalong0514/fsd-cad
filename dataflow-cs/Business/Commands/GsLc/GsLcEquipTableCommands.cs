@@ -51,6 +51,9 @@ namespace dataflow_cs.Business.Commands.GsLc
                     
                     // 检验图纸中是否有设备表格块，没有的话外部导入
                     ObjectId blockId = UtilsGeometry.UtilsImportBlockFromExternalDwg(ConstFileName.FSDGsLcBlocksPath, ConstBlockName.ZJEDGsLcEquipTable);
+                    // 检验图纸中是否有文字样式，没有的话外部导入
+                    ObjectId textStyleId = UtilsGeometry.UtilsImportTextStyleFromExternalDwg(ConstFileName.FSDGsLcBlocksPath, ConstTextStyleName.GsLcTextStyleNameEquipTable);
+
                     // 导入设备表格图层
                     // UtilsGeometry.UtilsImportLayerFromExternalDwg(ConstFileName.GsLcBlocksPath, ConstLayerName.GsLcLayerNameEquipTable);
 
@@ -76,7 +79,7 @@ namespace dataflow_cs.Business.Commands.GsLc
         {
             // 插入设备表格块
             ObjectId tableBlockId = UtilsBlock.UtilsInsertBlock(ConstBlockName.ZJEDGsLcEquipTable, insertPoint, 1, 1, 1, 0, "0");
-            UtilsText.UtilsCreateDBText("设备一览表", insertPoint, 2.5, 0, "0", "0", 1, null);
+            UtilsText.UtilsCreateDBText("设备一览表", insertPoint, 2.5, 0, "0", ConstTextStyleName.GsLcTextStyleNameEquipTable, 1, null);
         }
 
     }

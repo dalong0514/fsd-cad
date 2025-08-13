@@ -413,6 +413,18 @@ namespace dataflow_cs.Utils.CADUtils
             }
         }
 
+        /// <summary>
+        /// 从外部CAD文件引用特定的文字样式到当前图形中
+        /// </summary>
+        /// <param name="sourceDwgPath">源CAD文件的完整路径</param>
+        /// <param name="textStyleName">要引用的文字样式名称</param>
+        /// <returns>如果成功，返回新文字样式的ObjectId；如果失败，返回ObjectId.Null</returns>
+        public static ObjectId UtilsImportTextStyleFromExternalDwg(string sourceDwgPath, string textStyleName)
+        {
+            // to do 
+            return ObjectId.Null;
+        }
+
 
         /// <summary>
         /// 从外部CAD文件引用特定的块定义到当前图形中
