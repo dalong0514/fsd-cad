@@ -111,7 +111,41 @@ namespace dataflow_cs.Business.Commands.GsLc
             // 插入设备表格块
             ObjectId tableBlockId = UtilsBlock.UtilsInsertBlock(ConstBlockName.ZJEDGsLcEquipTable, insertPoint, 1, 1, 1, 0, "0");
             Point3d textInsertPoint = UtilsGeometry.UtilsGetNewPointByOffset(insertPoint, 25, 255.5);
-            UtilsText.UtilsCreateDBText("设备一览表", textInsertPoint, 2.5, 0, "0", ConstTextStyleName.GsLcTextStyleNameEquipTable, 1, null);
+
+            // 按行渲染 dataList：每行四列（tag、name、assemblySpecies、species）
+            if (dataList == null || dataList.Count == 0)
+                return;
+
+            Point3d currentRowBasePoint = textInsertPoint;
+            double textHeight = 5;
+            string textStyleName = ConstTextStyleName.GsLcTextStyleNameEquipTable;
+            string textLayerName = "0";
+            foreach (JObject row in dataList)
+            {
+                string tag = row.Value<string>("tag") ?? string.Empty;
+                string name = row.Value<string>("name") ?? string.Empty;
+                string assemblySpecies = row.Value<string>("assemblySpecies") ?? string.Empty;
+                string species = row.Value<string>("species") ?? string.Empty;
+
+                // 计算各列坐标：相对行基点在 X 方向依次右移 200、400、600、800
+                Point3d tagPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 11, 0);
+                Point3d namePt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 33, 0);
+                Point3d assemblySpeciesPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 73, 0);
+                Point3d speciesPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 153, 0);
+
+                // 创建文字实体
+                if (!string.IsNullOrWhiteSpace(tag))
+                    UtilsText.UtilsCreateDBText(tag, tagPt, textHeight, 0, textLayerName, textStyleName, 1, null);
+                if (!string.IsNullOrWhiteSpace(name))
+                    UtilsText.UtilsCreateDBText(name, namePt, textHeight, 0, textLayerName, textStyleName, 1, null);
+                if (!string.IsNullOrWhiteSpace(assemblySpecies))
+                    UtilsText.UtilsCreateDBText(assemblySpecies, assemblySpeciesPt, textHeight, 0, textLayerName, textStyleName, 1, null);
+                if (!string.IsNullOrWhiteSpace(species))
+                    UtilsText.UtilsCreateDBText(species, speciesPt, textHeight, 0, textLayerName, textStyleName, 1, null);
+
+                // 下一行：Y 方向下移 100
+                currentRowBasePoint = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 0, -9);
+            }
         }
 
 
