@@ -421,8 +421,74 @@ namespace dataflow_cs.Utils.CADUtils
         /// <returns>如果成功，返回新文字样式的ObjectId；如果失败，返回ObjectId.Null</returns>
         public static ObjectId UtilsImportTextStyleFromExternalDwg(string sourceDwgPath, string textStyleName)
         {
-            // to do 
-            return ObjectId.Null;
+			// 获取当前数据库
+			Database destDb = UtilsCADActive.Database;
+			ObjectId textStyleId = ObjectId.Null;
+
+			// 先检查当前图纸中是否已存在该文字样式
+			using (Transaction tr = destDb.TransactionManager.StartTransaction())
+			{
+				TextStyleTable destTextStyleTable = tr.GetObject(destDb.TextStyleTableId, OpenMode.ForRead) as TextStyleTable;
+				if (destTextStyleTable != null && destTextStyleTable.Has(textStyleName))
+				{
+					textStyleId = destTextStyleTable[textStyleName];
+					tr.Commit();
+					return textStyleId;
+				}
+				tr.Commit();
+			}
+
+			// 从外部DWG导入
+			using (Database sourceDb = new Database(false, true))
+			{
+				try
+				{
+					sourceDb.ReadDwgFile(sourceDwgPath, FileOpenMode.OpenForReadAndAllShare, false, "");
+
+					using (Transaction destTr = destDb.TransactionManager.StartTransaction())
+					{
+						TextStyleTable destTextStyleTable = destTr.GetObject(destDb.TextStyleTableId, OpenMode.ForWrite) as TextStyleTable;
+						using (Transaction sourceTr = sourceDb.TransactionManager.StartTransaction())
+						{
+							TextStyleTable sourceTextStyleTable = sourceTr.GetObject(sourceDb.TextStyleTableId, OpenMode.ForRead) as TextStyleTable;
+							if (sourceTextStyleTable == null || !sourceTextStyleTable.Has(textStyleName))
+							{
+								UtilsCADActive.WriteMessage($"\n在源文件中找不到文字样式 '{textStyleName}'。");
+								sourceTr.Commit();
+								destTr.Commit();
+								return ObjectId.Null;
+							}
+
+							ObjectId sourceTextStyleId = sourceTextStyleTable[textStyleName];
+							ObjectIdCollection styleIds = new ObjectIdCollection();
+							styleIds.Add(sourceTextStyleId);
+
+							IdMapping idMap = new IdMapping();
+							sourceDb.WblockCloneObjects(styleIds, destTextStyleTable.ObjectId, idMap, DuplicateRecordCloning.Replace, false);
+
+							// 从映射中获取新文字样式的ObjectId
+							foreach (IdPair pair in idMap)
+							{
+								if (pair.Key == sourceTextStyleId && pair.Value != ObjectId.Null)
+								{
+									textStyleId = pair.Value;
+									break;
+								}
+							}
+
+							sourceTr.Commit();
+							destTr.Commit();
+						}
+					}
+				}
+				catch (System.Exception ex)
+				{
+					UtilsCADActive.WriteMessage($"\n导入文字样式时发生错误: {ex.Message}");
+					return ObjectId.Null;
+				}
+			}
+
+			return textStyleId;
         }
 
 
