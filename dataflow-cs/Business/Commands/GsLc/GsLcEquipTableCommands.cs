@@ -13,6 +13,7 @@ using dataflow_cs.Utils.JigUtils;
 using dataflow_cs.Utils.ConstUtils;
 using Newtonsoft.Json.Linq;
 using dataflow_cs.Business.Utils;
+using dataflow_cs.Utils.CommonUtils;
 
 namespace dataflow_cs.Business.Commands.GsLc
 {
@@ -77,10 +78,42 @@ namespace dataflow_cs.Business.Commands.GsLc
         /// </summary>
         public static void GsLcGenerateEquipTable(Point3d insertPoint)
         {
+            // 1. 读取本地 JSON 数据（@fsdGsEquipTableData.json）
+            string dataFilePath = System.IO.Path.Combine(ConstFileName.AssemblyParentParentDirectory, "Data", "fsdGsEquipTableData.json");
+            List<JObject> dataList = UtilsCommon.UtilsReadLocalJsonData<JObject>(dataFilePath);
+
+            if (dataList == null || dataList.Count == 0)
+                return;
+
+            // 2. 每 29 条分为一组
+            const int groupSize = 26;
+            var groupedList = dataList
+                .Select((item, index) => new { item, index })
+                .GroupBy(x => x.index / groupSize)
+                .Select(g => g.Select(x => x.item).ToList())
+                .ToList();
+
+            // 3. 逐组插入设备表，插入点 Y 方向向下偏移 1000
+            Point3d currentInsertPoint = insertPoint;
+            foreach (var group in groupedList)
+            {
+                GsLcGenerateSingleEquipTable(currentInsertPoint, group);
+                currentInsertPoint = new Point3d(currentInsertPoint.X, currentInsertPoint.Y - 297, currentInsertPoint.Z);
+            }
+        }
+
+
+        /// <summary>
+        /// 生成单张设备一览表
+        /// </summary>
+        public static void GsLcGenerateSingleEquipTable(Point3d insertPoint, List<JObject> dataList)
+        {
             // 插入设备表格块
             ObjectId tableBlockId = UtilsBlock.UtilsInsertBlock(ConstBlockName.ZJEDGsLcEquipTable, insertPoint, 1, 1, 1, 0, "0");
-            UtilsText.UtilsCreateDBText("设备一览表", insertPoint, 2.5, 0, "0", ConstTextStyleName.GsLcTextStyleNameEquipTable, 1, null);
+            Point3d textInsertPoint = UtilsGeometry.UtilsGetNewPointByOffset(insertPoint, 25, 255.5);
+            UtilsText.UtilsCreateDBText("设备一览表", textInsertPoint, 2.5, 0, "0", ConstTextStyleName.GsLcTextStyleNameEquipTable, 1, null);
         }
+
 
     }
 
