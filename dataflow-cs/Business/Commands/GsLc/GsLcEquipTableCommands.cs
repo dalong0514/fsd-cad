@@ -135,19 +135,18 @@ namespace dataflow_cs.Business.Commands.GsLc
 
                 // 创建文字实体
                 if (!string.IsNullOrWhiteSpace(tag))
-                    UtilsText.UtilsCreateDBText(tag, tagPt, textHeight, 0, textLayerName, textStyleName, 1, null);
+                    UtilsText.UtilsCreateDBText(tag, tagPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextLeft, null);
                 if (!string.IsNullOrWhiteSpace(name))
-                    UtilsText.UtilsCreateDBText(name, namePt, textHeight, 0, textLayerName, textStyleName, 1, null);
+                    UtilsText.UtilsCreateDBText(name, namePt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextLeft, null);
                 if (!string.IsNullOrWhiteSpace(assemblySpecies))
-                    UtilsText.UtilsCreateDBText(assemblySpecies, assemblySpeciesPt, textHeight, 0, textLayerName, textStyleName, 1, null);
+                    UtilsText.UtilsCreateDBText(assemblySpecies, assemblySpeciesPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextLeft, null);
                 if (!string.IsNullOrWhiteSpace(species))
-                    UtilsText.UtilsCreateDBText(species, speciesPt, textHeight, 0, textLayerName, textStyleName, 1, null);
+                    UtilsText.UtilsCreateDBText(species, speciesPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextLeft, null);
 
                 // 下一行：Y 方向下移 100
                 currentRowBasePoint = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 0, -9);
             }
         }
-
 
     }
 
