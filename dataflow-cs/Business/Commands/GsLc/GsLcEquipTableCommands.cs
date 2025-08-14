@@ -128,20 +128,20 @@ namespace dataflow_cs.Business.Commands.GsLc
                 string species = row.Value<string>("species") ?? string.Empty;
 
                 // 计算各列坐标：相对行基点在 X 方向依次右移 200、400、600、800
-                Point3d tagPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 11, 0);
-                Point3d namePt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 33, 0);
+                Point3d tagPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 22, 0);
+                Point3d namePt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 53, 0);
                 Point3d assemblySpeciesPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 73, 0);
-                Point3d speciesPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 153, 0);
+                Point3d speciesPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 169, 0);
 
                 // 创建文字实体
                 if (!string.IsNullOrWhiteSpace(tag))
-                    UtilsText.UtilsCreateDBText(tag, tagPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextLeft, null);
+                    UtilsText.UtilsCreateDBText(tag, tagPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
                 if (!string.IsNullOrWhiteSpace(name))
-                    UtilsText.UtilsCreateDBText(name, namePt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextLeft, null);
+                    UtilsText.UtilsCreateDBText(name, namePt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
                 if (!string.IsNullOrWhiteSpace(assemblySpecies))
                     UtilsText.UtilsCreateDBText(assemblySpecies, assemblySpeciesPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextLeft, null);
                 if (!string.IsNullOrWhiteSpace(species))
-                    UtilsText.UtilsCreateDBText(species, speciesPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextLeft, null);
+                    UtilsText.UtilsCreateDBText(species, speciesPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
 
                 // 下一行：Y 方向下移 100
                 currentRowBasePoint = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 0, -9);
