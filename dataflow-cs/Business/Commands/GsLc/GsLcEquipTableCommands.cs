@@ -51,7 +51,8 @@ namespace dataflow_cs.Business.Commands.GsLc
                     Point3d insertPoint = ppr.Value;
                     
                     // 检验图纸中是否有设备表格块，没有的话外部导入
-                    ObjectId blockId = UtilsGeometry.UtilsImportBlockFromExternalDwg(ConstFileName.FSDGsLcBlocksPath, ConstBlockName.ZJEDGsLcEquipTable);
+                    ObjectId equipTableCoverBlockId = UtilsGeometry.UtilsImportBlockFromExternalDwg(ConstFileName.FSDGsLcBlocksPath, ConstBlockName.ZJEDGsLcEquipTableCover);
+                    ObjectId equipTableBlockId = UtilsGeometry.UtilsImportBlockFromExternalDwg(ConstFileName.FSDGsLcBlocksPath, ConstBlockName.ZJEDGsLcEquipTable);
                     // 检验图纸中是否有文字样式，没有的话外部导入
                     ObjectId textStyleId = UtilsGeometry.UtilsImportTextStyleFromExternalDwg(ConstFileName.FSDGsLcBlocksPath, ConstTextStyleName.GsLcTextStyleNameEquipTable);
 
@@ -93,8 +94,12 @@ namespace dataflow_cs.Business.Commands.GsLc
                 .Select(g => g.Select(x => x.item).ToList())
                 .ToList();
 
-            // 3. 逐组插入设备表，插入点 Y 方向向下偏移 1000
-            Point3d currentInsertPoint = insertPoint;
+
+            // 插入设备一览表封面
+            ObjectId tableCoverBlockId = UtilsBlock.UtilsInsertBlock(ConstBlockName.ZJEDGsLcEquipTableCover, insertPoint, 1, 1, 1, 0, "0");
+
+            Point3d currentInsertPoint = UtilsGeometry.UtilsGetNewPointByOffset(insertPoint, 0, -297);
+            // 3. 逐组插入设备表，插入点 Y 方向向下偏移 297
             foreach (var group in groupedList)
             {
                 GsLcGenerateSingleEquipTable(currentInsertPoint, group);
@@ -125,13 +130,23 @@ namespace dataflow_cs.Business.Commands.GsLc
                 string tag = row.Value<string>("tag") ?? string.Empty;
                 string name = row.Value<string>("name") ?? string.Empty;
                 string assemblySpecies = row.Value<string>("assemblySpecies") ?? string.Empty;
-                string species = row.Value<string>("species") ?? string.Empty;
+                string type = row.Value<string>("type") ?? string.Empty;
+                string unit = row.Value<string>("unit") ?? string.Empty;
+                string number = row.Value<string>("number") ?? string.Empty;
+                string assemblyMaterial = row.Value<string>("assemblyMaterial") ?? string.Empty;
+                string assemblyWeight = row.Value<string>("assemblyWeight") ?? string.Empty;
+                string totalWeight = row.Value<string>("totalWeight") ?? string.Empty;
 
                 // 计算各列坐标：相对行基点在 X 方向依次右移 200、400、600、800
-                Point3d tagPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 22, 0);
-                Point3d namePt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 53, 0);
-                Point3d assemblySpeciesPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 73, 0);
-                Point3d speciesPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 169, 0);
+                Point3d tagPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 22, 1);
+                Point3d namePt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 53, 1);
+                Point3d assemblySpeciesPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 73, 1);
+                Point3d typePt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 169, 1);
+                Point3d unitPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 255.5, 1);
+                Point3d numberPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 268.5, 1);
+                Point3d assemblyMaterialPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 290, 1);
+                Point3d assemblyWeightPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 313.5, 1);
+                Point3d totalWeightPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 330.5, 1);
 
                 // 创建文字实体
                 if (!string.IsNullOrWhiteSpace(tag))
@@ -140,8 +155,18 @@ namespace dataflow_cs.Business.Commands.GsLc
                     UtilsText.UtilsCreateDBText(name, namePt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
                 if (!string.IsNullOrWhiteSpace(assemblySpecies))
                     UtilsText.UtilsCreateDBText(assemblySpecies, assemblySpeciesPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextLeft, null);
-                if (!string.IsNullOrWhiteSpace(species))
-                    UtilsText.UtilsCreateDBText(species, speciesPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(type))
+                    UtilsText.UtilsCreateDBText(type, typePt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(unit))
+                    UtilsText.UtilsCreateDBText(unit, unitPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(number))
+                    UtilsText.UtilsCreateDBText(number, numberPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(assemblyMaterial))
+                    UtilsText.UtilsCreateDBText(assemblyMaterial, assemblyMaterialPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(assemblyWeight))
+                    UtilsText.UtilsCreateDBText(assemblyWeight, assemblyWeightPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(totalWeight))
+                    UtilsText.UtilsCreateDBText(totalWeight, totalWeightPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
 
                 // 下一行：Y 方向下移 100
                 currentRowBasePoint = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 0, -9);
