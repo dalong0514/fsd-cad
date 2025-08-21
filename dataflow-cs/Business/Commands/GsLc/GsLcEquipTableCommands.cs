@@ -80,7 +80,8 @@ namespace dataflow_cs.Business.Commands.GsLc
         public static void GsLcGenerateEquipTable(Point3d insertPoint)
         {
             // 1. 读取本地 JSON 数据（@fsdGsEquipTableData.json）
-            string dataFilePath = System.IO.Path.Combine(ConstFileName.AssemblyParentParentDirectory, "Data", "fsdGsEquipTableData.json");
+            // string dataFilePath = System.IO.Path.Combine(ConstFileName.AssemblyParentParentDirectory, "Data", "fsdGsEquipTableData.json");
+            string dataFilePath = ConstFileName.GsLcEquipTableDataImportPath;
             List<JObject> dataList = UtilsCommon.UtilsReadLocalJsonData<JObject>(dataFilePath);
 
             if (dataList == null || dataList.Count == 0)

@@ -53,6 +53,10 @@ namespace dataflow_cs.Utils.ConstUtils
         /// </summary>
         public static string GsLcInstrumentDataImportPath = Path.Combine(AssemblyParentParentDirectory, "tempdata", "GsLcInstrumentImport.json");
 
+        /// <summary>
+        /// 设备一览表数据导入文件路径
+        /// </summary>
+        public static string GsLcEquipTableDataImportPath = Path.Combine(AssemblyParentParentDirectory, "tempdata", "fsdGsEquipTableData.json");
 
     }
 }
