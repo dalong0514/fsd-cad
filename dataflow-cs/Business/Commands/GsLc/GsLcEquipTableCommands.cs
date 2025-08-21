@@ -79,6 +79,8 @@ namespace dataflow_cs.Business.Commands.GsLc
         /// </summary>
         public static void GsLcGenerateEquipTable(Point3d insertPoint)
         {
+            // 读取本地的项目信息
+            JObject projectInfoData = UtilsCommon.UtilsReadLocalJsonData(ConstFileName.ProjectInfoPath);
             // 1. 读取本地 JSON 数据（@fsdGsEquipTableData.json）
             // string dataFilePath = System.IO.Path.Combine(ConstFileName.AssemblyParentParentDirectory, "Data", "fsdGsEquipTableData.json");
             string dataFilePath = ConstFileName.GsLcEquipTableDataImportPath;
@@ -95,27 +97,48 @@ namespace dataflow_cs.Business.Commands.GsLc
                 .Select(g => g.Select(x => x.item).ToList())
                 .ToList();
 
+            // 获得分组的个数
+            int groupCount = dataList.Count / groupSize;
+            Dictionary<string, string> projectInfoDict = GsLcGetDrawProjectInfo(projectInfoData, groupCount);
+
 
             // 插入设备一览表封面
             ObjectId tableCoverBlockId = UtilsBlock.UtilsInsertBlock(ConstBlockName.ZJEDGsLcEquipTableCover, insertPoint, 1, 1, 1, 0, "0");
+            UtilsBlock.UtilsSetPropertyValueByDictData(tableCoverBlockId, projectInfoDict);
 
             Point3d currentInsertPoint = UtilsGeometry.UtilsGetNewPointByOffset(insertPoint, 0, -297);
             // 3. 逐组插入设备表，插入点 Y 方向向下偏移 297
             foreach (var group in groupedList)
             {
-                GsLcGenerateSingleEquipTable(currentInsertPoint, group);
+                GsLcGenerateSingleEquipTable(currentInsertPoint, group, projectInfoDict);
                 currentInsertPoint = new Point3d(currentInsertPoint.X, currentInsertPoint.Y - 297, currentInsertPoint.Z);
             }
         }
 
+        /// <summary>
+        /// 转换项目信息数据
+        /// </summary>
+        public static Dictionary<string, string> GsLcGetDrawProjectInfo(JObject projectInfoData, int groupCount)
+        {
+            string drawnNum = projectInfoData.Value<string>("projectNum") + "-" + projectInfoData.Value<string>("monomerNum");
+            Dictionary<string, string> projectInfoDict = new Dictionary<string, string>();
+            projectInfoDict.Add("设计子项", projectInfoData.Value<string>("monomerName"));
+            projectInfoDict.Add("设计阶段", projectInfoData.Value<string>("designStage"));
+            projectInfoDict.Add("项目名称", projectInfoData.Value<string>("projectName"));
+            projectInfoDict.Add("SUBTOTAL", groupCount.ToString());
+            projectInfoDict.Add("图纸编号", drawnNum);
+            projectInfoDict.Add("版次", "1");
+            return projectInfoDict;
+        }
 
         /// <summary>
         /// 生成单张设备一览表
         /// </summary>
-        public static void GsLcGenerateSingleEquipTable(Point3d insertPoint, List<JObject> dataList)
+        public static void GsLcGenerateSingleEquipTable(Point3d insertPoint, List<JObject> dataList, Dictionary<string, string> projectInfoDict)
         {
             // 插入设备表格块
             ObjectId tableBlockId = UtilsBlock.UtilsInsertBlock(ConstBlockName.ZJEDGsLcEquipTable, insertPoint, 1, 1, 1, 0, "0");
+            UtilsBlock.UtilsSetPropertyValueByDictData(tableBlockId, projectInfoDict);
             Point3d textInsertPoint = UtilsGeometry.UtilsGetNewPointByOffset(insertPoint, 25, 255.5);
 
             // 按行渲染 dataList：每行四列（tag、name、assemblySpecies、species）

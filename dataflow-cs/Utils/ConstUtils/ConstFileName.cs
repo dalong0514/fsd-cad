@@ -29,6 +29,11 @@ namespace dataflow_cs.Utils.ConstUtils
         // public const string ConfigFilePath = @"D:\fsd-cad\SystemConfig.json";
 
         /// <summary>
+        /// 项目信息文件路径
+        /// </summary>
+        public static string ProjectInfoPath = Path.Combine(AssemblyParentParentDirectory, "tempdata", "autoDrawProjectInfo.json");
+
+        /// <summary>
         /// 工艺数据流组件块文件路径
         /// </summary>
         public static string GsLcBlocksPath = Path.Combine(AssemblyParentDirectory, "allBlocks", "GsLcBlocks.dwg");
@@ -54,7 +59,7 @@ namespace dataflow_cs.Utils.ConstUtils
         public static string GsLcInstrumentDataImportPath = Path.Combine(AssemblyParentParentDirectory, "tempdata", "GsLcInstrumentImport.json");
 
         /// <summary>
-        /// 设备一览表数据导入文件路径
+        /// 设备一览表数据文件路径
         /// </summary>
         public static string GsLcEquipTableDataImportPath = Path.Combine(AssemblyParentParentDirectory, "tempdata", "fsdGsEquipTableData.json");
 
