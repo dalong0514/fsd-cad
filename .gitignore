@@ -20,7 +20,6 @@ CommonUtils/obj/Debug/*
 *.pdb
 *.dll
 
-/dataflow-cs/TargetDLL/*
 /dataflow-cs/obj/*
 /dataflow-cs/bin/*
 
@@ -29,3 +28,7 @@ CommonUtils/obj/Debug/*
 
 /dataflow-cs/icons/*
 /dataflow-cs/Data/*
+/dataflow-cs/tempdata/*
+
+TargetDLL/*
+TestResult/*
