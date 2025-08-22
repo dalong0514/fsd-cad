@@ -1,8 +1,8 @@
 using System;
 using System.IO;
 using Newtonsoft.Json;
-using dataflow_cs.Domain.ValueObjects;
-using dataflow_cs.Domain.Repositories.Interfaces;
+using dataflow_cs.Core.ValueObjects;
+using dataflow_cs.Core.Repositories.Interfaces;
 using System.Collections.Generic;
 
 namespace dataflow_cs.Utils.Configuration

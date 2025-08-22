@@ -1,5 +1,5 @@
-using dataflow_cs.Domain.ValueObjects;
-using dataflow_cs.Domain.Repositories.Interfaces;
+using dataflow_cs.Core.ValueObjects;
+using dataflow_cs.Core.Repositories.Interfaces;
 
 namespace dataflow_cs.Business.Services
 {

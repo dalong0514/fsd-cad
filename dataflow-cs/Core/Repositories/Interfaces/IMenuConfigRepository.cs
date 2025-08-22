@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using dataflow_cs.Domain.ValueObjects;
+using dataflow_cs.Core.ValueObjects;
 
-namespace dataflow_cs.Domain.Repositories.Interfaces
+namespace dataflow_cs.Core.Repositories.Interfaces
 {
     /// <summary>
     /// 菜单配置仓储接口

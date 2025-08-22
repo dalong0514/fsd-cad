@@ -6,7 +6,7 @@ using System.Linq;
 using System.Windows.Forms;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Windows;
-using dataflow_cs.Domain.ValueObjects;
+using dataflow_cs.Core.ValueObjects;
 using dataflow_cs.Presentation.Views.Controls;
 using dataflow_cs.Utils.CADUtils;
 using Application = Autodesk.AutoCAD.ApplicationServices.Application;

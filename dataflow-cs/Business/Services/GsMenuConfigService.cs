@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Autodesk.AutoCAD.ApplicationServices;
-using dataflow_cs.Domain.ValueObjects;
+using dataflow_cs.Core.ValueObjects;
 using Newtonsoft.Json;
 using Application = Autodesk.AutoCAD.ApplicationServices.Application;
 

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace dataflow_cs.Domain.ValueObjects
+namespace dataflow_cs.Core.ValueObjects
 {
     /// <summary>
     /// 菜单配置

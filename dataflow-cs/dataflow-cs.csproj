@@ -93,8 +93,8 @@
     <Compile Include="Business\Utils\GsUtils.cs" />
     <Compile Include="Config\BaseConfig.cs" />
     <Compile Include="Config\DrawFrameConfig.cs" />
-    <Compile Include="Domain\Repositories\Interfaces\IMenuConfigRepository.cs" />
-    <Compile Include="Domain\ValueObjects\MenuConfig.cs" />
+    <Compile Include="Core\Repositories\Interfaces\IMenuConfigRepository.cs" />
+    <Compile Include="Core\ValueObjects\MenuConfig.cs" />
     <Compile Include="Business\Services\MenuConfigService.cs" />
     <Compile Include="Business\Commands\GsLc\GsAddMenuCommand.cs" />
     <Compile Include="Business\Commands\GsLc\GsLcSysDataFromClientCommand.cs" />

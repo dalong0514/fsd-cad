@@ -11,7 +11,7 @@ using System.Drawing;
 using Autodesk.AutoCAD.ApplicationServices;
 using System.IO;
 using System.Drawing.Drawing2D;
-using dataflow_cs.Domain.ValueObjects;
+using dataflow_cs.Core.ValueObjects;
 using dataflow_cs.Business.Services;
 using dataflow_cs.Utils.Configuration;
 using dataflow_cs.Presentation.Views.Controls;
