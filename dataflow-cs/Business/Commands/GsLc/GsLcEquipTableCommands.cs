@@ -98,20 +98,27 @@ namespace dataflow_cs.Business.Commands.GsLc
                 .ToList();
 
             // 获得分组的个数
-            int groupCount = dataList.Count / groupSize;
+            int groupCount = dataList.Count / groupSize + 2;
             Dictionary<string, string> projectInfoDict = GsLcGetDrawProjectInfo(projectInfoData, groupCount);
 
 
             // 插入设备一览表封面
             ObjectId tableCoverBlockId = UtilsBlock.UtilsInsertBlock(ConstBlockName.ZJEDGsLcEquipTableCover, insertPoint, 1, 1, 1, 0, "0");
+            projectInfoDict["PAGE"] = "1";
             UtilsBlock.UtilsSetPropertyValueByDictData(tableCoverBlockId, projectInfoDict);
 
             Point3d currentInsertPoint = UtilsGeometry.UtilsGetNewPointByOffset(insertPoint, 0, -297);
             // 3. 逐组插入设备表，插入点 Y 方向向下偏移 297
+            int pageIndex = 2;
             foreach (var group in groupedList)
             {
-                GsLcGenerateSingleEquipTable(currentInsertPoint, group, projectInfoDict);
+                // 添加当前页码到项目信息字典
+                var pageInfoDict = new Dictionary<string, string>(projectInfoDict);
+                pageInfoDict["PAGE"] = pageIndex.ToString();
+                
+                GsLcGenerateSingleEquipTable(currentInsertPoint, group, pageInfoDict);
                 currentInsertPoint = new Point3d(currentInsertPoint.X, currentInsertPoint.Y - 297, currentInsertPoint.Z);
+                pageIndex++;
             }
         }
 
