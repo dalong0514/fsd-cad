@@ -550,10 +550,7 @@ namespace dataflow_cs
             var commands = new ICommandHandler[]
             {
                 new GsLcInsertEquipTableCommand(),
-                new GsLcUpdateEquipTableCommand(),
-                new GsLcExportEquipTableCommand(),
-                new GsLcGenerateEquipTableReportCommand(),
-                new GsLcEditEquipTablePropertiesCommand()
+                new GsLcUpdateEquipTableCommand()
             };
             
             RegisterCategoryCommands("设备表格", commands);
@@ -565,15 +562,6 @@ namespace dataflow_cs
 
         [CommandMethod("DLGsLcUpdateEquipTable")]
         public void DLGsLcUpdateEquipTable() => ExecuteCommand("DLGsLcUpdateEquipTable");
-
-        [CommandMethod("DLGsLcExportEquipTable")]
-        public void DLGsLcExportEquipTable() => ExecuteCommand("DLGsLcExportEquipTable");
-
-        [CommandMethod("DLGsLcGenerateEquipTableReport")]
-        public void DLGsLcGenerateEquipTableReport() => ExecuteCommand("DLGsLcGenerateEquipTableReport");
-
-        [CommandMethod("DLGsLcEditEquipTableProperties")]
-        public void DLGsLcEditEquipTableProperties() => ExecuteCommand("DLGsLcEditEquipTableProperties");
         
         #endregion
         
