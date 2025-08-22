@@ -24,6 +24,8 @@ namespace dataflow_cs.Utils.CADUtils
         /// <param name="textStyleName">文字样式名，可选</param>
         /// <param name="colorIndex">颜色索引，可选</param>
         /// <param name="transaction">外部事务，可选；若为空将使用当前顶层事务</param>
+        /// <param name="widthFactor">宽度因子（字宽缩放），默认 1.0</param>
+        /// <param name="horizontalMode">水平对齐方式，默认左对齐（Left/Center/Right）</param>
         /// <returns>新建 DBText 的 ObjectId；失败返回 ObjectId.Null</returns>
         public static ObjectId UtilsCreateDBText(
             string text,
@@ -33,6 +35,8 @@ namespace dataflow_cs.Utils.CADUtils
             string layerName = null,
             string textStyleName = null,
             short? colorIndex = null,
+            double widthFactor = 1.0,
+            TextHorizontalMode horizontalMode = TextHorizontalMode.TextLeft,
             Transaction transaction = null)
         {
             try
@@ -55,6 +59,15 @@ namespace dataflow_cs.Utils.CADUtils
                     dbText.TextString = text ?? string.Empty;
                     dbText.Height = height;
                     dbText.Rotation = rotationRadians;
+
+                    // 设置宽度因子与对齐方式
+                    dbText.WidthFactor = widthFactor;
+                    dbText.HorizontalMode = horizontalMode;
+                    if (horizontalMode != TextHorizontalMode.TextLeft)
+                    {
+                        // 非左对齐需要设置 AlignmentPoint 作为对齐基点
+                        dbText.AlignmentPoint = position;
+                    }
 
                     if (!string.IsNullOrEmpty(layerName))
                     {

@@ -13,6 +13,7 @@ using dataflow_cs.Utils.JigUtils;
 using dataflow_cs.Utils.ConstUtils;
 using Newtonsoft.Json.Linq;
 using dataflow_cs.Business.Utils;
+using dataflow_cs.Utils.CommonUtils;
 
 namespace dataflow_cs.Business.Commands.GsLc
 {
@@ -50,7 +51,11 @@ namespace dataflow_cs.Business.Commands.GsLc
                     Point3d insertPoint = ppr.Value;
                     
                     // 检验图纸中是否有设备表格块，没有的话外部导入
-                    ObjectId blockId = UtilsGeometry.UtilsImportBlockFromExternalDwg(ConstFileName.FSDGsLcBlocksPath, ConstBlockName.ZJEDGsLcEquipTable);
+                    ObjectId equipTableCoverBlockId = UtilsGeometry.UtilsImportBlockFromExternalDwg(ConstFileName.FSDGsLcBlocksPath, ConstBlockName.ZJEDGsLcEquipTableCover);
+                    ObjectId equipTableBlockId = UtilsGeometry.UtilsImportBlockFromExternalDwg(ConstFileName.FSDGsLcBlocksPath, ConstBlockName.ZJEDGsLcEquipTable);
+                    // 检验图纸中是否有文字样式，没有的话外部导入
+                    ObjectId textStyleId = UtilsGeometry.UtilsImportTextStyleFromExternalDwg(ConstFileName.FSDGsLcBlocksPath, ConstTextStyleName.GsLcTextStyleNameEquipTable);
+
                     // 导入设备表格图层
                     // UtilsGeometry.UtilsImportLayerFromExternalDwg(ConstFileName.GsLcBlocksPath, ConstLayerName.GsLcLayerNameEquipTable);
 
@@ -74,9 +79,122 @@ namespace dataflow_cs.Business.Commands.GsLc
         /// </summary>
         public static void GsLcGenerateEquipTable(Point3d insertPoint)
         {
+            // 读取本地的项目信息
+            JObject projectInfoData = UtilsCommon.UtilsReadLocalJsonData(ConstFileName.ProjectInfoPath);
+            // 1. 读取本地 JSON 数据（@fsdGsEquipTableData.json）
+            // string dataFilePath = System.IO.Path.Combine(ConstFileName.AssemblyParentParentDirectory, "Data", "fsdGsEquipTableData.json");
+            string dataFilePath = ConstFileName.GsLcEquipTableDataImportPath;
+            List<JObject> dataList = UtilsCommon.UtilsReadLocalJsonData<JObject>(dataFilePath);
+
+            if (dataList == null || dataList.Count == 0)
+                return;
+
+            // 2. 每 29 条分为一组
+            const int groupSize = 26;
+            var groupedList = dataList
+                .Select((item, index) => new { item, index })
+                .GroupBy(x => x.index / groupSize)
+                .Select(g => g.Select(x => x.item).ToList())
+                .ToList();
+
+            // 获得分组的个数
+            int groupCount = dataList.Count / groupSize;
+            Dictionary<string, string> projectInfoDict = GsLcGetDrawProjectInfo(projectInfoData, groupCount);
+
+
+            // 插入设备一览表封面
+            ObjectId tableCoverBlockId = UtilsBlock.UtilsInsertBlock(ConstBlockName.ZJEDGsLcEquipTableCover, insertPoint, 1, 1, 1, 0, "0");
+            UtilsBlock.UtilsSetPropertyValueByDictData(tableCoverBlockId, projectInfoDict);
+
+            Point3d currentInsertPoint = UtilsGeometry.UtilsGetNewPointByOffset(insertPoint, 0, -297);
+            // 3. 逐组插入设备表，插入点 Y 方向向下偏移 297
+            foreach (var group in groupedList)
+            {
+                GsLcGenerateSingleEquipTable(currentInsertPoint, group, projectInfoDict);
+                currentInsertPoint = new Point3d(currentInsertPoint.X, currentInsertPoint.Y - 297, currentInsertPoint.Z);
+            }
+        }
+
+        /// <summary>
+        /// 转换项目信息数据
+        /// </summary>
+        public static Dictionary<string, string> GsLcGetDrawProjectInfo(JObject projectInfoData, int groupCount)
+        {
+            string drawnNum = projectInfoData.Value<string>("projectNum") + "-" + projectInfoData.Value<string>("monomerNum");
+            Dictionary<string, string> projectInfoDict = new Dictionary<string, string>();
+            projectInfoDict.Add("设计子项", projectInfoData.Value<string>("monomerName"));
+            projectInfoDict.Add("设计阶段", projectInfoData.Value<string>("designStage"));
+            projectInfoDict.Add("项目名称", projectInfoData.Value<string>("projectName"));
+            projectInfoDict.Add("SUBTOTAL", groupCount.ToString());
+            projectInfoDict.Add("图纸编号", drawnNum);
+            projectInfoDict.Add("版次", "1");
+            return projectInfoDict;
+        }
+
+        /// <summary>
+        /// 生成单张设备一览表
+        /// </summary>
+        public static void GsLcGenerateSingleEquipTable(Point3d insertPoint, List<JObject> dataList, Dictionary<string, string> projectInfoDict)
+        {
             // 插入设备表格块
             ObjectId tableBlockId = UtilsBlock.UtilsInsertBlock(ConstBlockName.ZJEDGsLcEquipTable, insertPoint, 1, 1, 1, 0, "0");
-            UtilsText.UtilsCreateDBText("设备一览表", insertPoint, 2.5, 0, "0", "0", 1, null);
+            UtilsBlock.UtilsSetPropertyValueByDictData(tableBlockId, projectInfoDict);
+            Point3d textInsertPoint = UtilsGeometry.UtilsGetNewPointByOffset(insertPoint, 25, 255.5);
+
+            // 按行渲染 dataList：每行四列（tag、name、assemblySpecies、species）
+            if (dataList == null || dataList.Count == 0)
+                return;
+
+            Point3d currentRowBasePoint = textInsertPoint;
+            double textHeight = 5;
+            string textStyleName = ConstTextStyleName.GsLcTextStyleNameEquipTable;
+            string textLayerName = "0";
+            foreach (JObject row in dataList)
+            {
+                string tag = row.Value<string>("tag") ?? string.Empty;
+                string name = row.Value<string>("name") ?? string.Empty;
+                string assemblySpecies = row.Value<string>("assemblySpecies") ?? string.Empty;
+                string type = row.Value<string>("type") ?? string.Empty;
+                string unit = row.Value<string>("unit") ?? string.Empty;
+                string number = row.Value<string>("number") ?? string.Empty;
+                string assemblyMaterial = row.Value<string>("assemblyMaterial") ?? string.Empty;
+                string assemblyWeight = row.Value<string>("assemblyWeight") ?? string.Empty;
+                string totalWeight = row.Value<string>("totalWeight") ?? string.Empty;
+
+                // 计算各列坐标：相对行基点在 X 方向依次右移 200、400、600、800
+                Point3d tagPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 22, 1);
+                Point3d namePt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 53, 1);
+                Point3d assemblySpeciesPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 75, 1); // 额外往右偏移2mm
+                Point3d typePt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 169, 1);
+                Point3d unitPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 255.5, 1);
+                Point3d numberPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 268.5, 1);
+                Point3d assemblyMaterialPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 290, 1);
+                Point3d assemblyWeightPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 313.5, 1);
+                Point3d totalWeightPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 330.5, 1);
+
+                // 创建文字实体
+                if (!string.IsNullOrWhiteSpace(tag))
+                    UtilsText.UtilsCreateDBText(tag, tagPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(name))
+                    UtilsText.UtilsCreateDBText(name, namePt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(assemblySpecies))
+                    UtilsText.UtilsCreateDBText(assemblySpecies, assemblySpeciesPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextLeft, null);
+                if (!string.IsNullOrWhiteSpace(type))
+                    UtilsText.UtilsCreateDBText(type, typePt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(unit))
+                    UtilsText.UtilsCreateDBText(unit, unitPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(number))
+                    UtilsText.UtilsCreateDBText(number, numberPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(assemblyMaterial))
+                    UtilsText.UtilsCreateDBText(assemblyMaterial, assemblyMaterialPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(assemblyWeight))
+                    UtilsText.UtilsCreateDBText(assemblyWeight, assemblyWeightPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(totalWeight))
+                    UtilsText.UtilsCreateDBText(totalWeight, totalWeightPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+
+                // 下一行：Y 方向下移 100
+                currentRowBasePoint = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 0, -9);
+            }
         }
 
     }

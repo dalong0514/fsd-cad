@@ -66,6 +66,18 @@ namespace dataflow_cs.Utils.CommonUtils
         }
         
         /// <summary>
+        /// 读取本地JSON数据转换为单个JSON对象
+        /// </summary>
+        /// <param name="filePath">JSON文件路径</param>
+        /// <returns>转换后的JSON对象</returns>
+        public static JObject UtilsReadLocalJsonData(string filePath)
+        {
+            string jsonContent = File.ReadAllText(filePath);
+            return JObject.Parse(jsonContent);
+        }
+
+
+        /// <summary>
         /// 将字符串转换为双精度浮点数
         /// </summary>
         /// <param name="stringContent">要转换的字符串</param>
