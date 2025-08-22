@@ -164,7 +164,7 @@ namespace dataflow_cs.Business.Commands.GsLc
                 // 计算各列坐标：相对行基点在 X 方向依次右移 200、400、600、800
                 Point3d tagPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 22, 1);
                 Point3d namePt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 53, 1);
-                Point3d assemblySpeciesPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 73, 1);
+                Point3d assemblySpeciesPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 75, 1); // 额外往右偏移2mm
                 Point3d typePt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 169, 1);
                 Point3d unitPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 255.5, 1);
                 Point3d numberPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 268.5, 1);
