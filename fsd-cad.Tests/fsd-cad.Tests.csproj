@@ -24,6 +24,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\dataflow-cs\dataflow-cs.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Reference Include="accoremgd">
       <HintPath>..\CADDLL\CAD2013\accoremgd.dll</HintPath>
       <Private>False</Private>
