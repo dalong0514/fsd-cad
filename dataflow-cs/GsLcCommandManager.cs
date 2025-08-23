@@ -64,7 +64,8 @@ namespace dataflow_cs
                 new CommonModifyBlockBasePointCommand(),
                 new AddCustomMenuCommand(),
                 new TestTemplateWindowCommand(),
-                new TestCommand()
+                new TestCommand(),
+                new TestErrorHandlingCommand()
             };
             
             RegisterCategoryCommands("通用命令", commands);

@@ -1,6 +1,7 @@
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using dataflow_cs.Core.Services;
+using dataflow_cs.Utils.AOP;
 using dataflow_cs.Utils.CADUtils;
 using dataflow_cs.Utils.Helpers;
 using System;
@@ -81,16 +82,17 @@ namespace dataflow_cs.Business.Commands.GsPg
         /// <param name="editor">编辑器</param>
         /// <param name="database">数据库</param>
         /// <returns>命令执行结果</returns> 
+        [ReportAndSwallowException]
+        [AddContextOnException]
         protected void TestUtilsGetXDictionary(Editor editor, Database database)
         {
-            try
-            {
                 // 选择一个实体对象获得其objectId
                 editor.WriteMessage("\n请选择一个实体对象...");
                 PromptSelectionResult selResult = editor.GetSelection();
                 if (selResult.Status != PromptStatus.OK)
                 {
                     editor.WriteMessage("\n用户取消了选择操作。");
+                    return;
                 }
 
                 // 获取选择集中的第一个对象的ObjectId
@@ -98,6 +100,7 @@ namespace dataflow_cs.Business.Commands.GsPg
                 if (!objectId.IsValid)
                 {   
                     editor.WriteMessage("\n选择的对象无效。");
+                    return;
                 }
 
                 // string xData = UtilsCADActive.UtilsGetXData(objectId, "GsLcOnePointReCoordinate");
