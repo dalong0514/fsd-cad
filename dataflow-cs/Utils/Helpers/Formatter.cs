@@ -5,7 +5,7 @@ using System.Text;
 namespace dataflow_cs.Utils.Helpers
 {
     /// <summary>
-    /// 格式化工具类，用于AOP异常处理中的上下文信息格式化
+    /// 格式化工具类，用于异常处理中的上下文信息格式化
     /// </summary>
     public static class Formatter
     {
@@ -14,29 +14,15 @@ namespace dataflow_cs.Utils.Helpers
         /// </summary>
         public static void AppendTypeName(StringBuilder stringBuilder, Type type)
         {
-            if (type == null)
+            if (type == null) return;
+            
+            if (!string.IsNullOrEmpty(type.Namespace))
             {
-                stringBuilder.Append("null");
-                return;
+                stringBuilder.Append(type.Namespace);
+                stringBuilder.Append('.');
             }
-
-            if (type.IsGenericType)
-            {
-                string name = type.Name;
-                int index = name.IndexOf('`');
-                if (index >= 0)
-                {
-                    stringBuilder.Append(name, 0, index);
-                }
-                else
-                {
-                    stringBuilder.Append(name);
-                }
-            }
-            else
-            {
-                stringBuilder.Append(type.Name);
-            }
+            
+            stringBuilder.Append(type.Name);
         }
 
         /// <summary>
@@ -44,6 +30,8 @@ namespace dataflow_cs.Utils.Helpers
         /// </summary>
         public static void AppendGenericArguments(StringBuilder stringBuilder, Type[] genericArguments)
         {
+            if (genericArguments == null || genericArguments.Length == 0) return;
+            
             stringBuilder.Append('<');
             for (int i = 0; i < genericArguments.Length; i++)
             {
@@ -59,44 +47,28 @@ namespace dataflow_cs.Utils.Helpers
         /// <summary>
         /// 追加方法参数到StringBuilder
         /// </summary>
-        public static void AppendArguments(StringBuilder stringBuilder, Arguments arguments)
+        public static void AppendArguments(StringBuilder stringBuilder, object[] arguments)
         {
+            if (arguments == null) return;
+            
             stringBuilder.Append('(');
-            for (int i = 0; i < arguments.Count; i++)
+            for (int i = 0; i < arguments.Length; i++)
             {
                 if (i > 0)
                 {
                     stringBuilder.Append(", ");
                 }
-                AppendArgumentValue(stringBuilder, arguments[i]);
+                
+                if (arguments[i] == null)
+                {
+                    stringBuilder.Append("null");
+                }
+                else
+                {
+                    stringBuilder.Append(arguments[i].ToString());
+                }
             }
             stringBuilder.Append(')');
-        }
-
-        /// <summary>
-        /// 追加参数值到StringBuilder
-        /// </summary>
-        private static void AppendArgumentValue(StringBuilder stringBuilder, object argument)
-        {
-            if (argument == null)
-            {
-                stringBuilder.Append("null");
-                return;
-            }
-
-            Type type = argument.GetType();
-            if (type.IsPrimitive || type == typeof(string) || type == typeof(DateTime))
-            {
-                stringBuilder.Append('"');
-                stringBuilder.Append(argument);
-                stringBuilder.Append('"');
-            }
-            else
-            {
-                stringBuilder.Append("{");
-                AppendTypeName(stringBuilder, type);
-                stringBuilder.Append("}");
-            }
         }
     }
 }

@@ -88,6 +88,7 @@
     <Compile Include="Business\Commands\Common\CommonModifyBlockBasePointCommand.cs" />
     <Compile Include="Business\Commands\Common\LocateByHandleCommand.cs" />
     <Compile Include="Business\Commands\Common\TestTemplateCommand.cs" />
+    <Compile Include="Business\Commands\Common\TestErrorHandlingCommand.cs" />
     <Compile Include="Business\Commands\GsLc\GsLcBrushOuterPipeNumCommand.cs" />
     <Compile Include="Business\Commands\GsLc\GsLcBrushPipeFromToCommand.cs" />
     <Compile Include="Business\Commands\GsLc\GsLcBrushInstrumentLocationCommand.cs" />
@@ -143,6 +144,10 @@
     <Compile Include="Utils\ConstUtils\ConstLayerName.cs" />
     <Compile Include="Utils\ConstUtils\ConstURL.cs" />
     <Compile Include="Utils\Helpers\ErrorHandler.cs" />
+    <Compile Include="Utils\Helpers\ExceptionHelper.cs" />
+    <Compile Include="Utils\Helpers\Formatter.cs" />
+    <Compile Include="Utils\AOP\AddContextOnExceptionAttribute.cs" />
+    <Compile Include="Utils\AOP\ReportAndSwallowExceptionAttribute.cs" />
     <Compile Include="Presentation\ViewModels\TestTemplateWindowViewModel.cs" />
     <Compile Include="Presentation\ViewModels\GsLcSysDataFromClientViewModel.cs" />
     <Compile Include="Presentation\Views\Windows\TestTemplateWindow.xaml.cs">

@@ -44,10 +44,6 @@
       <HintPath>..\CADDLL\CAD2013\acmgd.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="dataflow-cs">
-      <HintPath>..\TargetDLL\dataflow-cs.dll</HintPath>
-      <Private>True</Private>
-    </Reference>
   </ItemGroup>
 
   <ItemGroup>

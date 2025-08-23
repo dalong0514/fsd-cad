@@ -126,12 +126,6 @@ namespace dataflow_cs.Utils.Helpers
                 case "eDxfBadAcDbDataCellStyle": return "错误的AcDbDataCellStyle";
                 case "eDxfBadAcDbDataTableStyle": return "错误的AcDbDataTableStyle";
                 case "eDxfBadAcDbDataTableContent": return "错误的AcDbDataTableContent";
-                case "eDxfBadAcDbDataTable": return "错误的AcDbDataTable";
-                case "eDxfBadAcDbDataCell": return "错误的AcDbDataCell";
-                case "eDxfBadAcDbDataCellRange": return "错误的AcDbDataCellRange";
-                case "eDxfBadAcDbDataCellStyle": return "错误的AcDbDataCellStyle";
-                case "eDxfBadAcDbDataTableStyle": return "错误的AcDbDataTableStyle";
-                case "eDxfBadAcDbDataTableContent": return "错误的AcDbDataTableContent";
                 
                 // 添加更多AutoCAD错误代码的本地化处理...
                 default:

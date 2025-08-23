@@ -74,7 +74,7 @@ namespace dataflow_cs.Business.Commands.Common
                 // 故意抛出异常
                 throw new InvalidOperationException("这是测试的基本错误处理异常");
             }
-            catch (Exception ex)
+            catch (System.Exception ex)
             {
                 ErrorHandler.HandleException(ex, "基本错误处理测试");
             }

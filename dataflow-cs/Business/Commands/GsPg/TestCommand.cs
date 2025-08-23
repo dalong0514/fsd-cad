@@ -1,9 +1,9 @@
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using dataflow_cs.Core.Services;
-using dataflow_cs.Utils.AOP;
 using dataflow_cs.Utils.CADUtils;
 using dataflow_cs.Utils.Helpers;
+using dataflow_cs.Utils.AOP;
 using System;
 using System.Windows;
 using Autodesk.AutoCAD.ApplicationServices;
@@ -52,10 +52,12 @@ namespace dataflow_cs.Business.Commands.GsPg
                 // editor.WriteMessage($"\nframeName: {frameName}");
 
                 // 拾取一个块获得其objectId
-                editor.WriteMessage("\n请选择一个块...");
-                PromptSelectionResult selResult = editor.GetSelection();
+                // editor.WriteMessage("\n请选择一个块...");
+                // PromptSelectionResult selResult = editor.GetSelection();
 
-                ObjectId objectId = selResult.Value.GetObjectIds().FirstOrDefault();
+                // ObjectId objectId = selResult.Value.GetObjectIds().FirstOrDefault();
+
+
                 // JObject jObject = UtilsCommon.UtilsGetDraFrameInfoJObjectByXdata(objectId, "AcDbBlockRepETag");
                 // editor.WriteMessage($"\n块的扩展数据为: {jObject}");
 
@@ -64,8 +66,11 @@ namespace dataflow_cs.Business.Commands.GsPg
                 // string mTextInfoListJson = JsonConvert.SerializeObject(mTextInfoList);
                 // editor.WriteMessage($"\n块的文本信息为: {mTextInfoListJson}");
 
-                JObject jObject = DrawFrameConfig.GetDrawFrameProjectInfo(objectId);
-                editor.WriteMessage($"\n块的图签信息为: {jObject}");
+                // JObject jObject = DrawFrameConfig.GetDrawFrameProjectInfo(objectId);
+                // editor.WriteMessage($"\n块的图签信息为: {jObject}");
+
+
+                TestUtilsGetXDictionary(editor, database);
 
 
                 tr.Commit();
@@ -108,11 +113,6 @@ namespace dataflow_cs.Business.Commands.GsPg
                 DBDictionary dict = UtilsCADActive.UtilsGetXDictionary(objectId);
                 editor.WriteMessage($"\n对象的扩展数据为: {dict.GetAt("GsLcOnePointReCoordinate")}");   
 
-            }
-            catch (Exception ex)
-            {
-                editor.WriteMessage($"\n测试插入块时发生错误: {ex.Message}");
-            }
         }
 
         /// <summary>

@@ -1,52 +1,19 @@
-using PostSharp.Aspects;
-using PostSharp.Extensibility;
-using PostSharp.Reflection;
 using System;
-using System.Text;
 
 namespace dataflow_cs.Utils.AOP
 {
     /// <summary>
-    /// AOP异常处理特性 - 在异常发生时添加上下文信息
+    /// AOP异常处理特性 - 标记方法需要在异常发生时添加上下文信息
+    /// 注意：这个特性需要配合错误处理框架使用，本身不包含逻辑
     /// </summary>
-    [PSerializable]
-    [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class | AttributeTargets.Assembly, AllowMultiple = false)]
-    public sealed class AddContextOnExceptionAttribute : OnExceptionAspect
+    [AttributeUsage(AttributeTargets.Method, AllowMultiple = false)]
+    public sealed class AddContextOnExceptionAttribute : Attribute
     {
         /// <summary>
-        /// 异常发生时调用，添加上下文信息
+        /// 构造函数
         /// </summary>
-        public override void OnException(MethodExecutionArgs args)
+        public AddContextOnExceptionAttribute()
         {
-            var stringBuilder = (StringBuilder)args.Exception.Data["Context"];
-            if (stringBuilder == null)
-            {
-                stringBuilder = new StringBuilder();
-                args.Exception.Data["Context"] = stringBuilder;
-            }
-
-            AppendCallInformation(args, stringBuilder);
-            stringBuilder.AppendLine();
-        }
-
-        /// <summary>
-        /// 追加调用信息到StringBuilder
-        /// </summary>
-        private static void AppendCallInformation(MethodExecutionArgs args, StringBuilder stringBuilder)
-        {
-            var declaringType = args.Method.DeclaringType;
-            Helpers.Formatter.AppendTypeName(stringBuilder, declaringType);
-            stringBuilder.Append('.');
-            stringBuilder.Append(args.Method.Name);
-
-            if (args.Method.IsGenericMethod)
-            {
-                var genericArguments = args.Method.GetGenericArguments();
-                Helpers.Formatter.AppendGenericArguments(stringBuilder, genericArguments);
-            }
-
-            var arguments = args.Arguments;
-            Helpers.Formatter.AppendArguments(stringBuilder, arguments);
         }
     }
 }
