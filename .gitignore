@@ -9,7 +9,6 @@
 # Other Visual Studio files
 *.vsidx
 *.vspx
-*.sln
 *.suo
 *.user
 *.userosscache
@@ -32,4 +31,4 @@ CommonUtils/obj/Debug/*
 
 TargetDLL/*
 TestResult/*
-CodingRecord/*
+Record/*
