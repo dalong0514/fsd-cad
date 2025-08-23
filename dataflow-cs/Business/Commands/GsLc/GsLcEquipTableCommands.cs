@@ -14,6 +14,7 @@ using dataflow_cs.Utils.ConstUtils;
 using Newtonsoft.Json.Linq;
 using dataflow_cs.Business.Utils;
 using dataflow_cs.Utils.CommonUtils;
+using dataflow_cs.Utils.AOP;
 
 namespace dataflow_cs.Business.Commands.GsLc
 {
@@ -33,6 +34,8 @@ namespace dataflow_cs.Business.Commands.GsLc
         /// <param name="editor">编辑器</param>
         /// <param name="database">数据库</param>
         /// <returns>命令执行结果</returns>
+        [ReportAndSwallowException]
+        [AddContextOnException]
         protected override bool ExecuteCore(Editor editor, Database database)
         {
             using (Transaction tr = database.TransactionManager.StartTransaction())
