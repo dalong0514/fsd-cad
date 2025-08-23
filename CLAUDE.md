@@ -30,6 +30,12 @@ dotnet test --filter "TestCategory=Integration" --settings TestRunSettings.runse
 
 # Run all tests
 dotnet test
+
+# Run specific test method
+dotnet test --filter "FullyQualifiedName~UtilsCommonTests.TestMethodName"
+
+# Run tests with detailed output
+dotnet test --logger "console;verbosity=detailed"
 ```
 
 ### NuGet Package Management
@@ -44,29 +50,45 @@ nuget update dataflow-cs.sln -Id PackageName
 ## Architecture
 
 ### Project Structure
-- **dataflow-cs/**: Main AutoCAD extension library
-  - **Business/Commands/**: AutoCAD command implementations
+- **dataflow-cs/**: Main AutoCAD extension library (.NET Framework 4.0)
+  - **Business/Commands/**: AutoCAD command implementations (ICommandHandler pattern)
+    - **Common/**: General utility commands
+    - **GsLc/**: Process flow diagram commands
+    - **GsPg/**: Process piping commands
   - **Core/**: Interfaces and base services
-  - **Presentation/**: WPF UI components (palettes, windows)
+    - **Interfaces/**: ICommandHandler, IConfigurationService, etc.
+    - **Services/**: CommandHandlerBase, ActiveDocumentService, LoggingService
+    - **Models/**: Domain models like PipeModel
+    - **ValueObjects/**: MenuConfig and other value objects
+  - **Presentation/**: WPF UI components
+    - **ViewModels/**: MVVM view models
+    - **Views/**: WPF windows and palettes
+    - **Controls/**: Custom WPF controls
   - **Utils/**: Utility classes for CAD operations
-  - **Domain/**: Domain models and repositories
+    - **CADUtils/**: AutoCAD-specific utilities
+    - **CommonUtils/**: General utilities
+    - **ConstUtils/**: Constants and configuration
+    - **JigUtils/**: Interactive drawing jigs
 
-- **fsd-cad.Tests/**: Test project with MSTest framework
-  - **UnitTests/**: Tests that don't require AutoCAD
-  - **IntegrationTests/**: Tests requiring AutoCAD environment
+- **fsd-cad.Tests/**: Test project with MSTest framework (.NET Framework 4.6.2)
+  - **UnitTests/**: Tests that don't require AutoCAD (CADUtils category)
+  - **IntegrationTests/**: Tests requiring AutoCAD environment (Integration category)
+  - **Helpers/**: CADTestHelper for test environment setup
 
 ### Key Dependencies
-- **AutoCAD API**: accoremgd.dll, acdbmgd.dll, acmgd.dll, AcCui.dll
-- **UI Framework**: MahApps.Metro, ControlzEx
+- **AutoCAD API**: accoremgd.dll, acdbmgd.dll, acmgd.dll, AcCui.dll (from ../CADDLL/)
+- **UI Framework**: MahApps.Metro, ControlzEx, System.Windows.Interactivity
 - **Serialization**: Newtonsoft.Json
 - **MVVM**: CommunityToolkit.Mvvm
-- **Testing**: MSTest, Moq
+- **Testing**: MSTest, Moq, Microsoft.NET.Test.Sdk
 
 ### AutoCAD Integration
 - Commands are implemented as `ICommandHandler` implementations
 - Uses AutoCAD's `CommandMethod` attribute for command registration
+- Centralized command management in `GsLcCommandManager.cs`
 - WPF palettes for interactive UI within AutoCAD
 - Jig implementations for interactive drawing operations
+- Supports multiple AutoCAD versions (2006-2021) via DLL references
 
 ## Development Workflow
 
@@ -81,12 +103,14 @@ nuget update dataflow-cs.sln -Id PackageName
 - Located in `fsd-cad.Tests/UnitTests/`
 - No AutoCAD dependency
 - Test utility classes and business logic
+- Fast execution, suitable for CI/CD
 
 ### Integration Tests (`Integration` category)
 - Located in `fsd-cad.Tests/IntegrationTests/`
-- Require AutoCAD runtime
-- Test AutoCAD API interactions
+- Require AutoCAD runtime environment
+- Test AutoCAD API interactions and drawing operations
 - Use `TestRunSettings.runsettings` for configuration
+- Configured to launch AutoCAD automatically in debug mode
 
 ### Test Execution
 ```bash
@@ -98,6 +122,12 @@ dotnet test --filter "TestCategory=Integration" --settings TestRunSettings.runse
 
 # Run specific test class
 dotnet test --filter "FullyQualifiedName~UtilsCommonTests"
+
+# Run specific test method
+dotnet test --filter "FullyQualifiedName~UtilsCommonTests.TestMethodName"
+
+# Run tests with specific AutoCAD version
+dotnet test --filter "TestCategory=Integration" --settings TestRunSettings.runsettings /p:CADPath="C:\\Program Files\\Autodesk\\AutoCAD 2021\\acad.exe"
 ```
 
 ## AutoCAD Version Support
@@ -106,14 +136,16 @@ The project supports multiple AutoCAD versions through DLL references in `../CAD
 - AutoCAD 2006, 2008, 2010, 2013, 2015, 2021
 - Default build uses AutoCAD 2013 API
 - Change HintPath in project files to target different versions
+- Test project configured for AutoCAD 2013 by default
 
 ## Important Files
 
 - `dataflow-cs.sln`: Visual Studio solution file
-- `dataflow-cs/dataflow-cs.csproj`: Main project file
-- `fsd-cad.Tests/fsd-cad.Tests.csproj`: Test project file
+- `dataflow-cs/dataflow-cs.csproj`: Main project file (.NET 4.0)
+- `fsd-cad.Tests/fsd-cad.Tests.csproj`: Test project file (.NET 4.6.2)
 - `TestRunSettings.runsettings`: Test configuration for CAD environment
-- `README_CAD_Testing.md`: Detailed testing guide
+- `README_CAD_Testing.md`: Detailed testing guide with AutoCAD setup instructions
+- `GsLcCommandManager.cs`: Central command registration and management
 
 ## Common Tasks
 
@@ -121,14 +153,37 @@ The project supports multiple AutoCAD versions through DLL references in `../CAD
 1. Create class in `Business/Commands/` folder
 2. Implement `ICommandHandler` interface
 3. Add `[CommandMethod]` attribute with command name
-4. Register in appropriate command manager
+4. Register in `GsLcCommandManager.cs` within appropriate category method
+5. Follow naming convention: DL[Category][CommandName]
 
 ### Creating UI Components
 1. Add WPF windows in `Presentation/Views/Windows/`
 2. Create view models in `Presentation/ViewModels/`
 3. Use MahApps.Metro for Metro-style UI
+4. Follow MVVM pattern with CommunityToolkit.Mvvm
 
 ### Testing CAD Operations
 1. Use `CADTestHelper` class for environment setup
 2. Mark integration tests with `[TestCategory("Integration")]`
 3. Handle AutoCAD context properly in tests
+4. Use transactions for database operations
+5. Clean up test artifacts after execution
+
+### Debugging Integration Tests
+1. Set test project as startup project
+2. Debug configuration automatically launches AutoCAD
+3. Use `TestContext.WriteLine()` for debug output
+4. Check AutoCAD command line for test execution messages
+
+## Command Categories
+
+The project organizes commands into logical categories:
+- **通用命令**: General utility commands
+- **工艺二维配管**: Process piping commands  
+- **工艺流程图**: Process flow diagram commands
+- **仪表类命令**: Instrumentation commands
+- **阀门类命令**: Valve commands (organized by subtype)
+- **设备位号**: Equipment tag commands
+- **设备表格**: Equipment table commands
+
+Each category has dedicated registration methods in `GsLcCommandManager.cs` with corresponding `[CommandMethod]` attributes.
