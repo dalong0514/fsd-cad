@@ -187,3 +187,5 @@ The project organizes commands into logical categories:
 - **设备表格**: Equipment table commands
 
 Each category has dedicated registration methods in `GsLcCommandManager.cs` with corresponding `[CommandMethod]` attributes.
+
+- 新增文件、删除文件、修改文件名，需要更新这些文件所属项目的`.csproj`文件。

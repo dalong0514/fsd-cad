@@ -13,6 +13,11 @@ namespace dataflow_cs.Utils.ConstUtils
         /// </summary>
         public const string GsLcTextStyleNameEquipTable = "DataFlow";
 
+        /// <summary>
+        /// 管道一览表文字样式
+        /// </summary>
+        public const string GsLcTextStyleNamePipeTable = "DataFlow";
+
         #endregion
 
 

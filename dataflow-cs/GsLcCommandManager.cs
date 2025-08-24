@@ -39,6 +39,7 @@ namespace dataflow_cs
                 RegisterPipeAndLineCommands();
                 RegisterEquipTagCommands();
                 RegisterEquipTableCommands();
+                RegisterPipeTableCommands();
                 
                 // 统计信息
                 LogCommandStatistics();
@@ -563,6 +564,31 @@ namespace dataflow_cs
 
         [CommandMethod("DLGsLcUpdateEquipTable")]
         public void DLGsLcUpdateEquipTable() => ExecuteCommand("DLGsLcUpdateEquipTable");
+        
+        #endregion
+
+        #region 管道表格命令 - 注册 + CommandMethod定义
+        
+        /// <summary>
+        /// 注册管道表格命令
+        /// </summary>
+        private static void RegisterPipeTableCommands()
+        {
+            var commands = new ICommandHandler[]
+            {
+                new GsLcInsertPipeTableCommand(),
+                new GsLcUpdatePipeTableCommand()
+            };
+            
+            RegisterCategoryCommands("管道表格", commands);
+        }
+        
+        // 管道表格命令的CommandMethod定义
+        [CommandMethod("DLGsLcInsertPipeTable")]
+        public void DLGsLcInsertPipeTable() => ExecuteCommand("DLGsLcInsertPipeTable");
+
+        [CommandMethod("DLGsLcUpdatePipeTable")]
+        public void DLGsLcUpdatePipeTable() => ExecuteCommand("DLGsLcUpdatePipeTable");
         
         #endregion
         
