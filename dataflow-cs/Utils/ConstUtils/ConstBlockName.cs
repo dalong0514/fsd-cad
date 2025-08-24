@@ -430,12 +430,12 @@ namespace dataflow_cs.Utils.ConstUtils
         ///<summary>
         ///管道一览表封面
         ///</summary>summary>
-        public const string ZJEDGsLcPipeTableCover = "管道一览表封面_LZ_2";
+        public const string ZJEDGsLcPipeTableCover = "管道特性一览表封面_LZ_2";
 
         ///<summary>
         ///管道一览表
         ///</summary>summary>
-        public const string ZJEDGsLcPipeTable = "管道一览表_LZ_2";
+        public const string ZJEDGsLcPipeTable = "管道特性一览表_LZ_2";
 
         ///<summary>
         ///管道
