@@ -160,46 +160,46 @@ namespace dataflow_cs.Business.Commands.GsLc
             string textLayerName = "0";
             foreach (JObject row in dataList)
             {
-                string tag = row.Value<string>("tag") ?? string.Empty;
-                string name = row.Value<string>("name") ?? string.Empty;
-                string assemblySpecies = row.Value<string>("assemblySpecies") ?? string.Empty;
-                string type = row.Value<string>("type") ?? string.Empty;
-                string unit = row.Value<string>("unit") ?? string.Empty;
-                string number = row.Value<string>("number") ?? string.Empty;
-                string assemblyMaterial = row.Value<string>("assemblyMaterial") ?? string.Empty;
-                string assemblyWeight = row.Value<string>("assemblyWeight") ?? string.Empty;
-                string totalWeight = row.Value<string>("totalWeight") ?? string.Empty;
+                string pipeNum = row.Value<string>("pipeNum") ?? string.Empty;
+                string assemblyPipeDiameter = row.Value<string>("assemblyPipeDiameter") ?? string.Empty;
+                string assemblyPipeClass = row.Value<string>("assemblyPipeClass") ?? string.Empty;
+                string assemblyPipeSort = row.Value<string>("assemblyPipeSort") ?? string.Empty;
+                string assemblyFrom = row.Value<string>("unit") ?? string.Empty;
+                string assemblyTo = row.Value<string>("assemblyTo") ?? string.Empty;
+                string assemblyDrawnum = row.Value<string>("assemblyDrawnum") ?? string.Empty;
+                string assemblyTemp = row.Value<string>("assemblyTemp") ?? string.Empty;
+                string assemblyPressure = row.Value<string>("assemblyPressure") ?? string.Empty;
 
                 // 计算各列坐标：相对行基点在 X 方向依次右移 200、400、600、800
-                Point3d tagPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 22, 1);
-                Point3d namePt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 53, 1);
-                Point3d assemblySpeciesPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 75, 1); // 额外往右偏移2mm
-                Point3d typePt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 169, 1);
-                Point3d unitPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 255.5, 1);
-                Point3d numberPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 268.5, 1);
-                Point3d assemblyMaterialPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 290, 1);
-                Point3d assemblyWeightPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 313.5, 1);
-                Point3d totalWeightPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 330.5, 1);
+                Point3d pipeNumPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 22, 1);
+                Point3d assemblyPipeDiameterPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 53, 1);
+                Point3d assemblyPipeClassPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 75, 1); // 额外往右偏移2mm
+                Point3d assemblyPipeSortPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 169, 1);
+                Point3d assemblyFromPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 255.5, 1);
+                Point3d assemblyToPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 268.5, 1);
+                Point3d assemblyDrawnumPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 290, 1);
+                Point3d assemblyTempPt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 313.5, 1);
+                Point3d assemblyPressurePt = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 330.5, 1);
 
                 // 创建文字实体
-                if (!string.IsNullOrWhiteSpace(tag))
-                    UtilsText.UtilsCreateDBText(tag, tagPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
-                if (!string.IsNullOrWhiteSpace(name))
-                    UtilsText.UtilsCreateDBText(name, namePt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
-                if (!string.IsNullOrWhiteSpace(assemblySpecies))
-                    UtilsText.UtilsCreateDBText(assemblySpecies, assemblySpeciesPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextLeft, null);
-                if (!string.IsNullOrWhiteSpace(type))
-                    UtilsText.UtilsCreateDBText(type, typePt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
-                if (!string.IsNullOrWhiteSpace(unit))
-                    UtilsText.UtilsCreateDBText(unit, unitPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
-                if (!string.IsNullOrWhiteSpace(number))
-                    UtilsText.UtilsCreateDBText(number, numberPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
-                if (!string.IsNullOrWhiteSpace(assemblyMaterial))
-                    UtilsText.UtilsCreateDBText(assemblyMaterial, assemblyMaterialPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
-                if (!string.IsNullOrWhiteSpace(assemblyWeight))
-                    UtilsText.UtilsCreateDBText(assemblyWeight, assemblyWeightPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
-                if (!string.IsNullOrWhiteSpace(totalWeight))
-                    UtilsText.UtilsCreateDBText(totalWeight, totalWeightPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(pipeNum))
+                    UtilsText.UtilsCreateDBText(pipeNum, pipeNumPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(assemblyPipeDiameter))
+                    UtilsText.UtilsCreateDBText(assemblyPipeDiameter, assemblyPipeDiameterPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(assemblyPipeClass))
+                    UtilsText.UtilsCreateDBText(assemblyPipeClass, assemblyPipeClassPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextLeft, null);
+                if (!string.IsNullOrWhiteSpace(assemblyPipeSort))
+                    UtilsText.UtilsCreateDBText(assemblyPipeSort, assemblyPipeSortPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(assemblyFrom))
+                    UtilsText.UtilsCreateDBText(assemblyFrom, assemblyFromPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(assemblyTo))
+                    UtilsText.UtilsCreateDBText(assemblyTo, assemblyToPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(assemblyDrawnum))
+                    UtilsText.UtilsCreateDBText(assemblyDrawnum, assemblyDrawnumPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(assemblyTemp))
+                    UtilsText.UtilsCreateDBText(assemblyTemp, assemblyTempPt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
+                if (!string.IsNullOrWhiteSpace(assemblyPressure))
+                    UtilsText.UtilsCreateDBText(assemblyPressure, assemblyPressurePt, textHeight, 0, textLayerName, textStyleName, 1, 0.7, TextHorizontalMode.TextCenter, null);
 
                 // 下一行：Y 方向下移 100
                 currentRowBasePoint = UtilsGeometry.UtilsGetNewPointByOffset(currentRowBasePoint, 0, -9);
@@ -224,6 +224,8 @@ namespace dataflow_cs.Business.Commands.GsLc
         /// <param name="editor">编辑器</param>
         /// <param name="database">数据库</param>
         /// <returns>命令执行结果</returns>
+        [ReportAndSwallowException]
+        [AddContextOnException]
         protected override bool ExecuteCore(Editor editor, Database database)
         {
             using (Transaction tr = database.TransactionManager.StartTransaction())
