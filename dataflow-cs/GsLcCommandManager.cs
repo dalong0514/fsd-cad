@@ -63,6 +63,7 @@ namespace dataflow_cs
             {
                 new LocateByHandleCommand(),
                 new CommonModifyBlockBasePointCommand(),
+                new CommonModifyBlockTextHeightCommand(),
                 new AddCustomMenuCommand(),
                 new TestTemplateWindowCommand(),
                 new TestCommand(),
@@ -87,6 +88,9 @@ namespace dataflow_cs
 
         [CommandMethod("DLCommandModifyBlockBasePoint")]
         public void DLCommandModifyBlockBasePoint() => ExecuteCommand("DLCommandModifyBlockBasePoint");
+        
+        [CommandMethod("DLCommandModifyBlockTextHeight")]
+        public void DLCommandModifyBlockTextHeight() => ExecuteCommand("CommonModifyBlockTextHeightCommand");
         
         #endregion
         

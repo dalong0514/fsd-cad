@@ -1607,5 +1607,110 @@ namespace dataflow_cs.Utils.CADUtils
                 return processedBlocksCount;
             }
         }
+
+        /// <summary>
+        /// 修改块定义中块属性的字体高度，并同步到当前图纸中的所有块参照，同时保留块参照中块属性文字的原位置
+        /// </summary>
+        /// <param name="blockRefId">块参照的ObjectId</param>
+        /// <param name="newTextHeight">新的文字高度</param>
+        /// <returns>成功修改的块属性数量</returns>
+        public static int UtilsModifyBlockAttributeTextHeight(ObjectId blockRefId, double newTextHeight)
+        {
+            int modifiedAttributesCount = 0;
+            
+            try
+            {
+                using (Transaction tr = UtilsCADActive.Database.TransactionManager.StartTransaction())
+                {
+                    // 获取选中的块参照
+                    BlockReference selectedBlockRef = tr.GetObject(blockRefId, OpenMode.ForRead) as BlockReference;
+                    if (selectedBlockRef == null)
+                    {
+                        UtilsCADActive.WriteMessage("\n无效的块参照。");
+                        return 0;
+                    }
+                    
+                    // 获取块定义ID（考虑动态块）
+                    ObjectId blockDefId = selectedBlockRef.IsDynamicBlock ? 
+                        selectedBlockRef.DynamicBlockTableRecord : 
+                        selectedBlockRef.BlockTableRecord;
+                    
+                    // 获取当前图纸中所有相同块定义的块参照
+                    List<ObjectId> allBlockRefIds = UtilsGetAllBlockObjectIdsByBlockDefId(blockDefId);
+                    
+                    // 存储每个块参照中所有属性引用的位置信息
+                    Dictionary<ObjectId, Dictionary<string, Point3d>> blockAttributePositions = 
+                        new Dictionary<ObjectId, Dictionary<string, Point3d>>();
+                    
+                    // 第一步：收集所有块参照中属性引用的当前位置
+                    foreach (ObjectId blockId in allBlockRefIds)
+                    {
+                        BlockReference blockRef = tr.GetObject(blockId, OpenMode.ForRead) as BlockReference;
+                        if (blockRef == null || blockRef.AttributeCollection.Count == 0)
+                            continue;
+                        
+                        Dictionary<string, Point3d> attributePositions = new Dictionary<string, Point3d>();
+                        
+                        foreach (ObjectId attId in blockRef.AttributeCollection)
+                        {
+                            AttributeReference attRef = attId.GetObject(OpenMode.ForRead) as AttributeReference;
+                            if (attRef != null)
+                            {
+                                attributePositions[attRef.Tag] = attRef.Position;
+                            }
+                        }
+                        
+                        blockAttributePositions[blockId] = attributePositions;
+                    }
+                    
+                    // 第二步：修改块定义中的属性定义文字高度
+                    BlockTableRecord blockDef = tr.GetObject(blockDefId, OpenMode.ForWrite) as BlockTableRecord;
+                    if (blockDef != null)
+                    {
+                        foreach (ObjectId entityId in blockDef)
+                        {
+                            DBObject dbObj = tr.GetObject(entityId, OpenMode.ForRead);
+                            if (dbObj is AttributeDefinition attDef)
+                            {
+                                // 修改属性定义的文字高度
+                                attDef.UpgradeOpen();
+                                attDef.Height = newTextHeight;
+                                modifiedAttributesCount++;
+                            }
+                        }
+                    }
+                    
+                    // 第三步：恢复所有块参照中属性引用的原位置
+                    foreach (var blockPair in blockAttributePositions)
+                    {
+                        BlockReference blockRef = tr.GetObject(blockPair.Key, OpenMode.ForWrite) as BlockReference;
+                        if (blockRef == null)
+                            continue;
+                        
+                        foreach (ObjectId attId in blockRef.AttributeCollection)
+                        {
+                            AttributeReference attRef = attId.GetObject(OpenMode.ForWrite) as AttributeReference;
+                            if (attRef != null && blockPair.Value.ContainsKey(attRef.Tag))
+                            {
+                                // 恢复属性引用的原位置
+                                attRef.Position = blockPair.Value[attRef.Tag];
+                                // 同时更新属性引用的文字高度
+                                attRef.Height = newTextHeight;
+                            }
+                        }
+                    }
+                    
+                    tr.Commit();
+                    
+                    UtilsCADActive.WriteMessage($"\n成功修改了 {modifiedAttributesCount} 个块属性的文字高度。");
+                }
+            }
+            catch (Exception ex)
+            {
+                UtilsCADActive.WriteMessage($"\n修改块属性文字高度时发生错误: {ex.Message}");
+            }
+            
+            return modifiedAttributesCount;
+        }
     }
 }
