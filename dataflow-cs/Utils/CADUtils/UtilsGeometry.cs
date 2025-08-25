@@ -256,11 +256,16 @@ namespace dataflow_cs.Utils.CADUtils
         {
             Vector3d direction1 = line1End - line1Start; // 线段1的方向向量
             Vector3d direction2 = line2End - line2Start; // 线段2的方向向量
-            if (direction1.Y > 0 && direction1.Y > 0)
+
+            // 如果任意一条线段长度为0，无法计算角度
+            if (direction1.Length == 0 || direction2.Length == 0)
             {
-                return 0;
+                return 0.0;
             }
-            return 0;
+
+            // 计算两方向向量的夹角（弧度），并转换为度数
+            double angle = direction1.GetAngleTo(direction2);
+            return angle * (180.0 / Math.PI);
         }
 
         /// <summary>
